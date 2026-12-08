@@ -108,6 +108,8 @@ Each remote MCP client connects over HTTPS with its own user JWT:
 
 ### Installing the Agent Skill (Antigravity)
 
+The bundled [`skills/idhall/`](skills/idhall/SKILL.md) skill provides a complete, 100% generic operational playbook for IDhall (full 13-state lifecycle, guided creation with approver & planned dates, opportunity analysis, structured action plans with phases/sections/tasks, effectiveness audits, GRC catalogs, write-safety guardrails, and verified API v1 cheatsheet):
+
 ```bash
 mkdir -p ~/.gemini/config/skills
 cp -r skills/idhall ~/.gemini/config/skills/

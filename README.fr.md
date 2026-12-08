@@ -108,6 +108,8 @@ Chaque client MCP distant se connecte en HTTPS avec son propre jeton :
 
 ### Installer la Skill Agent (Antigravity)
 
+La skill intégrée [`skills/idhall/`](skills/idhall/SKILL.md) fournit un guide opérationnel complet et 100 % générique pour IDhall (cycle de vie complet sur 13 statuts, création guidée avec approbateur et dates prévisionnelles, analyse d'opportunité, plans d'action structurés en phases/lots/tâches, vérifications d'efficacité, référentiels GRC, garde-fous d'écriture et mémento API v1 vérifié) :
+
 ```bash
 mkdir -p ~/.gemini/config/skills
 cp -r skills/idhall ~/.gemini/config/skills/
