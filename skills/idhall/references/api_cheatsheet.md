@@ -74,3 +74,21 @@ Verified properties, filter keys, enums, transition payloads, and pitfalls from 
 ## 5. All 23 Reference Catalogs (`idhall_list_reference_items`)
 
 `plans`, `perspectives`, `categories`, `classes`, `sites`, `organizations`, `processes`, `products`, `risks`, `risk-types`, `stakeholders`, `stakeholder-types`, `events`, `event-types`, `eval-scales`, `eval-units`, `user-profiles`, `action-plan-templates`, `phases-templates`, `idea-selections`, `idea-rejection-reasons`, `idea-submission-guidances`, `countries`.
+
+---
+
+## Binary Attachment Uploads (`idhall_upload_resource`)
+
+Upload files in `multipart/form-data` (RFC 7578) via `idhall_upload_resource(target, target_id, filename, content_base64, ...)`:
+
+| `target` | Endpoint | Mandatory extra arg |
+| :--- | :--- | :--- |
+| `idea` | `POST /api/v1/ideas/{target_id}/resources` | `field`: `context` \| `description` \| `benefits` |
+| `opportunity-analysis` | `POST /api/v1/ideas/{target_id}/opportunity-analysis/resources` | — |
+| `action-plan-task` | `POST /api/v1/ideas/{target_id}/action-plan/tasks/{task_id}/resources` | `task_id` |
+| `plan` | `POST /api/v1/plans/{target_id}/resources` | — |
+| `event` | `POST /api/v1/events/{target_id}/resources` | — |
+| `risk` | `POST /api/v1/risks/{target_id}/resources` | — |
+
+* Optional fields: `title` (max 255 chars), `description`, `content_type` (auto-guessed from `filename` if omitted).
+* Guardrails: default max size **25 MiB** (`IDHALL_MAX_UPLOAD_BYTES`), filename path-stripped automatically, blocked (`HTTP 403`) when `IDHALL_READ_ONLY=true`.
