@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import json
+import mimetypes
 import os
 import re
 from typing import Any
@@ -17,6 +18,38 @@ from mcp_idhall.auth import IDhallCredentials
 _READ_ONLY_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
 _ALLOWED_METHODS = frozenset({"GET", "POST", "PUT", "PATCH", "DELETE"})
 _SAFE_PATH_RE = re.compile(r"^/api/v1/[A-Za-z0-9._~/()\-]+$")
+_SAFE_CONTENT_TYPE_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9!#$&^_.+\-]*/[A-Za-z0-9][A-Za-z0-9!#$&^_.+\-]*$")
+DEFAULT_MAX_UPLOAD_BYTES = 25 * 1024 * 1024  # 25 MiB
+
+
+def get_max_upload_bytes() -> int:
+    raw = os.environ.get("IDHALL_MAX_UPLOAD_BYTES", "").strip()
+    if raw.isdigit() and int(raw) > 0:
+        return int(raw)
+    return DEFAULT_MAX_UPLOAD_BYTES
+
+
+def sanitize_upload_filename(filename: str) -> str:
+    """Assainit un nom de fichier pour un upload multipart/form-data (RFC 7578)."""
+    cleaned = filename.strip().replace("\\", "/")
+    cleaned = cleaned.rsplit("/", 1)[-1].strip()
+    if not cleaned or cleaned in {".", ".."}:
+        raise ValueError("Nom de fichier invalide pour le téléversement.")
+    if any(ch in cleaned for ch in ("\r", "\n", "\x00", '"')):
+        raise ValueError("Le nom de fichier contient des caractères interdits.")
+    if len(cleaned) > 255:
+        raise ValueError("Le nom de fichier dépasse 255 caractères.")
+    return cleaned
+
+
+def _resolve_content_type(filename: str, content_type: str | None) -> str:
+    if content_type:
+        ct = content_type.strip().split(";", 1)[0].strip()
+        if not _SAFE_CONTENT_TYPE_RE.match(ct):
+            raise ValueError(f"Type MIME invalide : {content_type!r}")
+        return ct
+    guessed, _ = mimetypes.guess_type(filename)
+    return guessed or "application/octet-stream"
 
 
 class IDhallAPIError(RuntimeError):
@@ -198,5 +231,85 @@ class IDhallClient:
                 if "json" in content_type.lower():
                     return resp.json()
                 return {"status": resp.status_code, "content_type": content_type, "text": resp.text}
+
+        raise IDhallAPIError(429, "Limite de requêtes atteinte après plusieurs tentatives.")
+
+    async def upload_file(
+        self,
+        path: str,
+        *,
+        filename: str,
+        content: bytes,
+        content_type: str | None = None,
+        field_name: str = "file",
+        form_fields: dict[str, str] | None = None,
+        query_params: dict[str, Any] | None = None,
+    ) -> Any:
+        """Téléverse un fichier binaire en `multipart/form-data` (RFC 7578) vers l'API IDhall v1."""
+        if _is_read_only_mode():
+            raise IDhallAPIError(
+                403,
+                "Mode lecture seule actif (IDHALL_READ_ONLY=true) : téléversement POST bloqué.",
+            )
+
+        max_bytes = get_max_upload_bytes()
+        if not content:
+            raise ValueError("Le contenu du fichier à téléverser est vide.")
+        if len(content) > max_bytes:
+            raise ValueError(
+                f"Fichier trop volumineux ({len(content)} octets ; limite maximale : {max_bytes} octets)."
+            )
+
+        safe_name = sanitize_upload_filename(filename)
+        safe_ct = _resolve_content_type(safe_name, content_type)
+        norm_path = normalize_api_path(path)
+        url = f"{self.credentials.base_url}{norm_path}"
+
+        params: dict[str, Any] = {}
+        if query_params:
+            for k, v in query_params.items():
+                if v is not None:
+                    params[k] = "true" if v is True else ("false" if v is False else v)
+
+        data = {k: v for k, v in (form_fields or {}).items() if v is not None}
+        headers = self._build_headers()
+        backoff = 2.0
+
+        async with httpx.AsyncClient(
+            timeout=max(self.timeout, 60.0),
+            transport=self._transport,
+            follow_redirects=False,
+        ) as client:
+            for attempt in range(1, self.max_retries + 1):
+                resp = await client.post(
+                    url,
+                    params=params or None,
+                    data=data or None,
+                    files={field_name: (safe_name, content, safe_ct)},
+                    headers=headers,
+                )
+
+                if resp.status_code == 429 or resp.status_code in (502, 503, 504):
+                    if attempt < self.max_retries:
+                        retry_after = resp.headers.get("Retry-After")
+                        wait_s = (
+                            float(retry_after)
+                            if retry_after and retry_after.replace(".", "", 1).isdigit()
+                            else backoff
+                        )
+                        await asyncio.sleep(min(wait_s, 30.0))
+                        backoff = min(backoff * 2.0, 30.0)
+                        continue
+
+                if resp.status_code >= 400:
+                    raise _format_problem(resp.status_code, resp.text)
+
+                if resp.status_code == 204 or not resp.content:
+                    return {"status": resp.status_code, "ok": True}
+
+                resp_ct = resp.headers.get("content-type", "")
+                if "json" in resp_ct.lower():
+                    return resp.json()
+                return {"status": resp.status_code, "content_type": resp_ct, "text": resp.text}
 
         raise IDhallAPIError(429, "Limite de requêtes atteinte après plusieurs tentatives.")

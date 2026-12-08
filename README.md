@@ -81,7 +81,7 @@ Each remote MCP client connects over HTTPS with its own user JWT:
 
 ---
 
-## Exposed MCP Tools (33 Tools — 100% of 208 Endpoints)
+## Exposed MCP Tools (34 Tools — 100% of 208 Endpoints)
 
 | Category | Tools |
 | :--- | :--- |
@@ -91,6 +91,7 @@ Each remote MCP client connects over HTTPS with its own user JWT:
 | **Implementation & Action Plans (7)** | `idhall_get_idea_implementation`, `idhall_update_idea_implementation_progress`, `idhall_list_action_plan_tasks`, `idhall_create_action_plan_task`, `idhall_update_action_plan_task`, `idhall_update_task_progress`, `idhall_delete_action_plan_task` |
 | **Collaboration & Opportunity (7)** | `idhall_list_idea_contributions`, `idhall_add_idea_contribution`, `idhall_get_idea_memo`, `idhall_set_idea_memo`, `idhall_get_idea_tags`, `idhall_manage_idea_tags`, `idhall_get_opportunity_analysis` |
 | **Users & Reference Data (3)** | `idhall_list_users`, `idhall_get_user`, `idhall_list_reference_items` *(23 catalogs: plans, sites, organizations, categories, risks, stakeholders…)* |
+| **Binary Attachments (1)** | `idhall_upload_resource` *(`multipart/form-data` uploads on ideas, opportunity analyses, tasks, plans, events, risks)* |
 | **Universal Escape Hatch (1)** | `idhall_api_request` *(full `GET`/`POST`/`PUT`/`PATCH`/`DELETE` access to all 208 endpoints)* |
 
 ---

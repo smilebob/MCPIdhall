@@ -81,7 +81,7 @@ Chaque client MCP distant se connecte en HTTPS avec son propre jeton :
 
 ---
 
-## Outils MCP exposés (33 outils — 100 % des 208 endpoints)
+## Outils MCP exposés (34 outils — 100 % des 208 endpoints)
 
 | Catégorie | Outils |
 | :--- | :--- |
@@ -91,6 +91,7 @@ Chaque client MCP distant se connecte en HTTPS avec son propre jeton :
 | **Mise en œuvre & Plan d'action (7)** | `idhall_get_idea_implementation`, `idhall_update_idea_implementation_progress`, `idhall_list_action_plan_tasks`, `idhall_create_action_plan_task`, `idhall_update_action_plan_task`, `idhall_update_task_progress`, `idhall_delete_action_plan_task` |
 | **Collaboration & Opportunité (7)** | `idhall_list_idea_contributions`, `idhall_add_idea_contribution`, `idhall_get_idea_memo`, `idhall_set_idea_memo`, `idhall_get_idea_tags`, `idhall_manage_idea_tags`, `idhall_get_opportunity_analysis` |
 | **Utilisateurs & Référentiels (3)** | `idhall_list_users`, `idhall_get_user`, `idhall_list_reference_items` *(23 référentiels : axes, sites, services, catégories, risques, parties prenantes…)* |
+| **Pièces jointes binaires (1)** | `idhall_upload_resource` *(upload `multipart/form-data` sur initiatives, analyses d'opportunité, tâches, axes, évènements, risques)* |
 | **Universel (1)** | `idhall_api_request` *(accès complet aux 208 endpoints en `GET`/`POST`/`PUT`/`PATCH`/`DELETE`)* |
 
 ---

@@ -10,6 +10,8 @@ Chaque utilisateur fournit son propre jeton JWT IDhall :
 from __future__ import annotations
 
 import argparse
+import base64
+import binascii
 import os
 import re
 from typing import Any, Literal, cast
@@ -23,7 +25,7 @@ from starlette.responses import JSONResponse
 from mcp_idhall import __version__
 from mcp_idhall.auth import resolve_credentials, set_active_transport
 from mcp_idhall.catalog import get_endpoint_spec, search_endpoints
-from mcp_idhall.client import IDhallClient
+from mcp_idhall.client import IDhallClient, get_max_upload_bytes
 
 _ENDPOINT_ID_RE = re.compile(r"^[A-Z]+__[A-Za-z0-9_()\-]+$")
 
@@ -689,7 +691,105 @@ async def idhall_list_reference_items(
 
 
 # ---------------------------------------------------------------------------
-# 7. Outil universel pour couvrir 100 % des 208 endpoints
+# 7. Pièces jointes / Ressources binaires (multipart/form-data)
+# ---------------------------------------------------------------------------
+
+RESOURCE_TARGETS = Literal[
+    "idea",
+    "opportunity-analysis",
+    "action-plan-task",
+    "plan",
+    "event",
+    "risk",
+]
+
+
+@mcp.tool(annotations=WRITE_ANNOTATIONS)
+async def idhall_upload_resource(
+    target: RESOURCE_TARGETS,
+    target_id: int,
+    filename: str,
+    content_base64: str,
+    field: Literal["context", "description", "benefits"] | None = None,
+    task_id: int | None = None,
+    title: str | None = None,
+    description: str | None = None,
+    content_type: str | None = None,
+) -> dict[str, Any]:
+    """Téléverse une pièce jointe binaire (`multipart/form-data`) sur une ressource IDhall.
+
+    Endpoints supportés :
+    - `target="idea"` (`POST /api/v1/ideas/{target_id}/resources?field=...`) — `field` obligatoire (`context`, `description` ou `benefits`)
+    - `target="opportunity-analysis"` (`POST /api/v1/ideas/{target_id}/opportunity-analysis/resources`)
+    - `target="action-plan-task"` (`POST /api/v1/ideas/{target_id}/action-plan/tasks/{task_id}/resources`) — `task_id` obligatoire
+    - `target="plan"` (`POST /api/v1/plans/{target_id}/resources`)
+    - `target="event"` (`POST /api/v1/events/{target_id}/resources`)
+    - `target="risk"` (`POST /api/v1/risks/{target_id}/resources`)
+
+    Args:
+        target: Type d'entité cible.
+        target_id: ID numérique de l'entité cible (`idea_id`, `plan_id`, `event_id` ou `risk_id`).
+        filename: Nom du fichier (ex: `rapport.pdf`, `schema.png`).
+        content_base64: Contenu binaire du fichier encodé en Base64.
+        field: Champ cible sur une initiative (`context`, `description` ou `benefits`, requis pour `target="idea"`).
+        task_id: ID de la tâche (requis pour `target="action-plan-task"`).
+        title: Libellé optionnel de la pièce jointe (max 255 caractères).
+        description: Description optionnelle de la pièce jointe.
+        content_type: Type MIME optionnel (déduit automatiquement depuis `filename` si omis).
+    """
+    max_b64_len = ((get_max_upload_bytes() + 2) // 3) * 4 + 16
+    stripped_b64 = "".join(content_base64.split())
+    if not stripped_b64:
+        raise ValueError("Le paramètre `content_base64` ne peut pas être vide.")
+    if len(stripped_b64) > max_b64_len:
+        raise ValueError("Le contenu Base64 dépasse la limite maximale de téléversement autorisée.")
+    try:
+        raw_bytes = base64.b64decode(stripped_b64, validate=True)
+    except (binascii.Error, ValueError) as exc:
+        raise ValueError(f"Contenu Base64 invalide : {exc}") from exc
+
+    query_params: dict[str, Any] | None = None
+    if target == "idea":
+        if field is None:
+            raise ValueError(
+                "Le paramètre `field` ('context', 'description' ou 'benefits') est obligatoire pour `target='idea'`."
+            )
+        path = f"/api/v1/ideas/{target_id}/resources"
+        query_params = {"field": field}
+    elif target == "opportunity-analysis":
+        path = f"/api/v1/ideas/{target_id}/opportunity-analysis/resources"
+    elif target == "action-plan-task":
+        if task_id is None:
+            raise ValueError("Le paramètre `task_id` est obligatoire pour `target='action-plan-task'`.")
+        path = f"/api/v1/ideas/{target_id}/action-plan/tasks/{task_id}/resources"
+    elif target == "plan":
+        path = f"/api/v1/plans/{target_id}/resources"
+    elif target == "event":
+        path = f"/api/v1/events/{target_id}/resources"
+    else:
+        path = f"/api/v1/risks/{target_id}/resources"
+
+    form_fields: dict[str, str] = {}
+    if title is not None:
+        form_fields["title"] = title
+    if description is not None:
+        form_fields["description"] = description
+
+    return cast(
+        dict[str, Any],
+        await _get_client().upload_file(
+            path,
+            filename=filename,
+            content=raw_bytes,
+            content_type=content_type,
+            form_fields=form_fields or None,
+            query_params=query_params,
+        ),
+    )
+
+
+# ---------------------------------------------------------------------------
+# 8. Outil universel pour couvrir 100 % des 208 endpoints
 # ---------------------------------------------------------------------------
 
 

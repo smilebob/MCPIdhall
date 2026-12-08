@@ -20,8 +20,8 @@ from mcp_idhall.auth import (
     validate_base_url,
 )
 from mcp_idhall.catalog import get_endpoint_spec, search_endpoints
-from mcp_idhall.client import IDhallAPIError, IDhallClient, normalize_api_path
-from mcp_idhall.server import idhall_get_endpoint_spec, mcp
+from mcp_idhall.client import IDhallAPIError, IDhallClient, normalize_api_path, sanitize_upload_filename
+from mcp_idhall.server import idhall_get_endpoint_spec, idhall_upload_resource, mcp
 
 
 def _make_fake_jwt(payload: dict[str, Any]) -> str:
@@ -257,10 +257,75 @@ async def test_get_endpoint_spec_omits_headers_by_default() -> None:
 async def test_fastmcp_tools_registered_with_annotations() -> None:
     tools = await mcp.list_tools()
     by_name = {t.name: t for t in tools}
-    assert len(by_name) == 33
+    assert len(by_name) == 34
     assert by_name["idhall_list_ideas"].annotations is not None
     assert by_name["idhall_list_ideas"].annotations.read_only_hint is True
     assert by_name["idhall_delete_idea"].annotations is not None
     assert by_name["idhall_delete_idea"].annotations.destructive_hint is True
+    assert by_name["idhall_upload_resource"].annotations is not None
+    assert by_name["idhall_upload_resource"].annotations.read_only_hint is False
+    assert by_name["idhall_upload_resource"].annotations.destructive_hint is False
     assert by_name["idhall_api_request"].annotations is not None
     assert by_name["idhall_api_request"].annotations.destructive_hint is True
+
+
+# ---------------------------------------------------------------------------
+# Téléversement binaire multipart/form-data (.../resources)
+# ---------------------------------------------------------------------------
+
+
+def test_sanitize_upload_filename() -> None:
+    assert sanitize_upload_filename("rapport.pdf") == "rapport.pdf"
+    assert sanitize_upload_filename("../../secret/rapport.pdf") == "rapport.pdf"
+    assert sanitize_upload_filename(r"C:\Users\demo\schema.png") == "schema.png"
+    for bad in ("", "..", ".", "bad\r\nname.txt", 'quote"name.pdf'):
+        with pytest.raises(ValueError):
+            sanitize_upload_filename(bad)
+
+
+@respx.mock
+async def test_client_upload_file_multipart_and_limits(monkeypatch: pytest.MonkeyPatch) -> None:
+    tok = _make_fake_jwt({"iss": "https://example.idhall.com", "sub": 53, "exp": int(time.time()) + 3600})
+    creds = IDhallCredentials(token=tok, base_url="https://example.idhall.com")
+    client = IDhallClient(creds)
+
+    route = respx.post("https://example.idhall.com/api/v1/ideas/42/resources").mock(
+        return_value=httpx.Response(201, json={"id": 101, "link": "https://example.idhall.com/files/101"})
+    )
+
+    res = await client.upload_file(
+        "/api/v1/ideas/42/resources",
+        filename="../docs/note.txt",
+        content=b"hello idhall",
+        form_fields={"title": "Note", "description": "Pièce jointe"},
+        query_params={"field": "description"},
+    )
+    assert res["id"] == 101
+    assert route.call_count == 1
+    req = route.calls[0].request
+    assert req.url.params["field"] == "description"
+    assert req.headers["content-type"].startswith("multipart/form-data;")
+    assert b'filename="note.txt"' in req.content
+    assert b"hello idhall" in req.content
+
+    # Limite de taille
+    monkeypatch.setenv("IDHALL_MAX_UPLOAD_BYTES", "4")
+    with pytest.raises(ValueError, match="trop volumineux"):
+        await client.upload_file("/api/v1/ideas/42/resources", filename="big.bin", content=b"12345")
+
+    # Mode lecture seule
+    monkeypatch.delenv("IDHALL_MAX_UPLOAD_BYTES", raising=False)
+    monkeypatch.setenv("IDHALL_READ_ONLY", "true")
+    with pytest.raises(IDhallAPIError) as exc_info:
+        await client.upload_file("/api/v1/ideas/42/resources", filename="ok.txt", content=b"ok")
+    assert exc_info.value.status_code == 403
+
+
+async def test_upload_resource_tool_validations() -> None:
+    valid_b64 = base64.b64encode(b"data").decode()
+    with pytest.raises(ValueError, match="Base64 invalide"):
+        await idhall_upload_resource("plan", 1, "a.txt", "!!!not-base64!!!")
+    with pytest.raises(ValueError, match="field"):
+        await idhall_upload_resource("idea", 42, "a.txt", valid_b64)
+    with pytest.raises(ValueError, match="task_id"):
+        await idhall_upload_resource("action-plan-task", 42, "a.txt", valid_b64)
