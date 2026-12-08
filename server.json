@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.smilebob/mcp-idhall",
   "title": "MCPIdhall — IDhall REST API v1 MCP Server",
-  "description": "FastMCP read/write MCP server for IDhall (Humanperf Software) REST API v1 with per-user JWT RBAC, 34 curated tools covering all 208 endpoints, binary uploads, OpenAPI 3.1.0, and hardened multi-arch Docker.",
+  "description": "FastMCP read/write MCP server for IDhall REST API v1 — per-user JWT RBAC & 208 endpoints.",
   "version": "0.3.0",
   "repository": {
     "url": "https://github.com/smilebob/MCPIdhall",

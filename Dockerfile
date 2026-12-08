@@ -30,7 +30,8 @@ FROM python:3.13-slim-bookworm AS runtime
 LABEL org.opencontainers.image.title="MCPIdhall" \
       org.opencontainers.image.description="Serveur MCP (FastMCP) lecture/écriture pour l'API REST IDhall avec JWT par utilisateur" \
       org.opencontainers.image.source="https://github.com/smilebob/MCPIdhall" \
-      org.opencontainers.image.licenses="Apache-2.0"
+      org.opencontainers.image.licenses="Apache-2.0" \
+      io.modelcontextprotocol.server.name="io.github.smilebob/mcp-idhall"
 
 # Utilisateur non-root dédié + patchs sécurité OS + suppression pip/setuptools inutilisés au runtime
 ARG OS_PATCH_REV=2026-12-08
