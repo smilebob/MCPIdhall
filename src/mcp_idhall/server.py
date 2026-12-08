@@ -65,10 +65,14 @@ mcp = FastMCP(
     instructions=(
         "Serveur MCP pour l'API REST IDhall (Humanperf Software, v1). "
         "Chaque appel s'exécute avec le jeton JWT personnel de l'utilisateur et respecte ses droits IDhall. "
-        "Note importante : les appels GET retournent uniquement des champs minimaux (id, title) par défaut ; "
-        "utilisez le paramètre `props` pour demander des propriétés supplémentaires, et utilisez "
-        "`idhall_search_endpoints` + `idhall_get_endpoint_spec` pour découvrir les propriétés exactes "
-        "ou les endpoints spécialisés avant d'appeler `idhall_api_request`."
+        "Bonnes pratiques d'efficience (API & tokens) : "
+        "(1) Les appels GET retournent uniquement des champs minimaux (id, title) par défaut : demandez uniquement "
+        "les `props` nécessaires (ne passez pas `pop_null_values=true`, car `false` par défaut omet déjà les nulls). "
+        "(2) Filtrez côté serveur avec `archived: false` et `page_size: 100` (`UserFilter` utilise `name`, "
+        "les référentiels utilisent `title`), et utilisez `idhall_count_ideas` pour un simple comptage. "
+        "(3) Mettez en cache en session `idhall_whoami`, les axes et les référentiels. "
+        "(4) Utilisez `idhall_search_endpoints` + `idhall_get_endpoint_spec` avant `idhall_api_request` "
+        "uniquement pour les endpoints spécialisés hors outils dédiés."
     ),
 )
 
@@ -169,11 +173,15 @@ def idhall_search_endpoints(
 
 
 @mcp.tool(annotations=READ_ONLY_ANNOTATIONS)
-async def idhall_get_endpoint_spec(endpoint_id: str) -> dict[str, Any]:
-    """Retourne le schéma complet (paramètres, payload, classes, réponse) d'un endpoint IDhall.
+async def idhall_get_endpoint_spec(
+    endpoint_id: str,
+    include_headers: bool = False,
+) -> dict[str, Any]:
+    """Retourne le schéma (paramètres, payload, classes, réponse) d'un endpoint IDhall.
 
     Lit d'abord le catalogue local ; interroge `/api/v1/reference/endpoints/{endpoint_id}` si absent.
-    Exemple d'`endpoint_id` : `GET__ideas`, `POST__ideas`, `PATCH__ideas__(id)`.
+    Par défaut (`include_headers=False`), omet les en-têtes HTTP répétitifs (`Authorization`, `Accept-Language`)
+    pour économiser des tokens. Exemple d'`endpoint_id` : `GET__ideas`, `POST__ideas`, `PATCH__ideas__(id)`.
     """
     cleaned = endpoint_id.strip()
     if not _ENDPOINT_ID_RE.match(cleaned):
@@ -182,12 +190,17 @@ async def idhall_get_endpoint_spec(endpoint_id: str) -> dict[str, Any]:
             "Format attendu : ex. 'GET__ideas', 'POST__ideas', 'PATCH__ideas__(id)'."
         )
     local = get_endpoint_spec(cleaned)
-    if local is not None:
-        return local
-    return cast(
-        dict[str, Any],
-        await _get_client().request("GET", f"/api/v1/reference/endpoints/{cleaned}"),
+    spec = (
+        dict(local)
+        if local is not None
+        else cast(
+            dict[str, Any],
+            await _get_client().request("GET", f"/api/v1/reference/endpoints/{cleaned}"),
+        )
     )
+    if not include_headers:
+        spec.pop("request_headers", None)
+    return spec
 
 
 # ---------------------------------------------------------------------------
@@ -619,10 +632,10 @@ async def idhall_list_users(
     props: list[str] | None = None,
     filter: dict[str, Any] | None = None,
     offset: int = 0,
-    page_size: int = 20,
+    page_size: int = 100,
     count: bool = False,
 ) -> dict[str, Any]:
-    """Liste les utilisateurs IDhall avec pagination, projection (`props`) et filtres (`UserFilter`)."""
+    """Liste les utilisateurs IDhall avec pagination, projection (`props`) et filtres (`UserFilter`, ex. `{"name": "..."}`)."""
     return cast(
         dict[str, Any],
         await _get_client().request(
@@ -656,7 +669,7 @@ async def idhall_list_reference_items(
     props: list[str] | None = None,
     filter: dict[str, Any] | None = None,
     offset: int = 0,
-    page_size: int = 50,
+    page_size: int = 100,
     count: bool = False,
 ) -> dict[str, Any]:
     """Liste les éléments d'un référentiel IDhall (plans, sites, organizations, categories, risks, stakeholders, etc.)."""

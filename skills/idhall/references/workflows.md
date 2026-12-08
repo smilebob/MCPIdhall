@@ -19,7 +19,8 @@
    * **Publish vs Draft** (`idhall_create_idea` vs `idhall_create_idea_draft`).
    * **Approver** (`submission_options.approver` — current user or named colleague).
    * **Planned dates** (`implementation_timerange`: `start`, `end` in `YYYY-MM-DD`).
-   * **Plan & required fields** (+ optional `category` / `sponsor` / `implementation_coordinator` / initial tasks).
+   * **Plan & required fields** (+ optional `category` / `sponsor` / `implementation_coordinator` / `confidential: true` for sensitive HR, legal, financial, or strategic topics / initial tasks).
+   * **Anti-duplication (on demand only):** Only run `idhall_list_ideas(filter={"keywords": "...", "archived": false}, page_size=5, props=["id", "title", "current_stage"])` if the user asks to check for duplicates first.
 4. **Execute in 1 single write call (no redundant post-create `PATCH`/`GET`):**
    * **Publish (`idhall_create_idea`)** when user chose publish OR approver is the **current user** (and draft was not requested). Pass `title` (<= 150), `plan`, `context`, `description`, and `extra_fields` (`benefits`, required scope fields, `category`, roles, `implementation_timerange`, `submission_options: {"approver": <uid>}`).
    * **Draft (`idhall_create_idea_draft`)** if user explicitly requested a draft.
@@ -42,7 +43,7 @@
    * **P3 — Imminent (<= 60d):** `APPROVED`, `< 100%`, `implementation_end` within 60 days (flag `VERY_LOW`/`LOW` confidence).
    * **P4 — Overdue:** `APPROVED`, `< 100%`, `implementation_end < today` (split `>= 80%` near-complete vs `0%` stalled).
    * **P5 — On Hold / Future:** `PUT_ON_HOLD` or `implementation_end > 60d` / undated.
-5. **Output:** Compact KPI table + Markdown tables per non-empty bucket + 2–3 next-step offers.
+5. **Output:** Compact KPI table + Markdown tables per non-empty bucket + 2–3 next-step offers (see `templates_and_errors.md`). If the report is meant for external sharing, filter `confidential: false` or warn the user about confidential items.
 
 ---
 

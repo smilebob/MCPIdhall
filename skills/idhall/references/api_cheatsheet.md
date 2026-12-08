@@ -7,6 +7,7 @@ Verified properties, filter keys, enums, transition payloads, and pitfalls from 
 ## 1. API Efficiency & Pitfalls
 
 * **Minimal default projection:** `GET` returns only `{id, title}` (or `{id, first_name, last_name}`) unless `props` is passed. Request **only** the `props` needed.
+* **`pop_null_values` trap:** Default is `false` (which **omits** `null` properties — optimal for tokens). Setting `pop_null_values=true` *populates* null fields and inflates JSON responses — never set it to `true` unless explicit `null` keys are required.
 * **Server-side `filter` (saves calls & tokens):**
   * Always include `"archived": false` unless archived records are requested; use `page_size: 100`.
   * `MCPIdhall` automatically sends `filter` + query params in the JSON body on `GET`.

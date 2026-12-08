@@ -245,6 +245,15 @@ async def test_get_endpoint_spec_blocks_traversal() -> None:
         await idhall_get_endpoint_spec("../../etc/passwd")
 
 
+async def test_get_endpoint_spec_omits_headers_by_default() -> None:
+    compact = await idhall_get_endpoint_spec("POST__ideas")
+    assert compact["method"] == "POST"
+    assert "request_headers" not in compact
+
+    full = await idhall_get_endpoint_spec("POST__ideas", include_headers=True)
+    assert "request_headers" in full
+
+
 async def test_fastmcp_tools_registered_with_annotations() -> None:
     tools = await mcp.list_tools()
     by_name = {t.name: t for t in tools}
