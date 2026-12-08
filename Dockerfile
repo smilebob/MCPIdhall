@@ -38,9 +38,9 @@ RUN echo "OS patch rev: ${OS_PATCH_REV}" >/dev/null \
     && apt-get update \
     && apt-get upgrade -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/* \
-    && rm -rf /usr/local/lib/python3.13/site-packages/pip* \
-              /usr/local/lib/python3.13/site-packages/setuptools* \
-              /usr/local/lib/python3.13/site-packages/wheel* \
+    && rm -rf /usr/local/lib/python*/site-packages/pip* \
+              /usr/local/lib/python*/site-packages/setuptools* \
+              /usr/local/lib/python*/site-packages/wheel* \
               /usr/local/bin/pip* \
     && groupadd --system --gid 10001 mcpuser \
     && useradd --system --uid 10001 --gid mcpuser --home-dir /app --shell /usr/sbin/nologin mcpuser
