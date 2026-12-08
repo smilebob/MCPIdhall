@@ -25,7 +25,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 # =============================================================================
 # Stage 2 : Image runtime minimale et durcie (utilisateur non-root)
 # =============================================================================
-FROM python:3.13-slim-bookworm AS runtime
+FROM python:3.15-slim-bookworm AS runtime
 
 LABEL org.opencontainers.image.title="MCPIdhall" \
       org.opencontainers.image.description="Serveur MCP (FastMCP) lecture/écriture pour l'API REST IDhall avec JWT par utilisateur" \
