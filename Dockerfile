@@ -33,7 +33,9 @@ LABEL org.opencontainers.image.title="MCPIdhall" \
       org.opencontainers.image.licenses="Apache-2.0"
 
 # Utilisateur non-root dédié + patchs sécurité OS + suppression pip/setuptools inutilisés au runtime
-RUN apt-get update \
+ARG OS_PATCH_REV=2026-12-08
+RUN echo "OS patch rev: ${OS_PATCH_REV}" >/dev/null \
+    && apt-get update \
     && apt-get upgrade -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/* \
     && rm -rf /usr/local/lib/python3.13/site-packages/pip* \

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "mcp-idhall"
-version = "0.2.0"
+version = "0.3.0"
 description = "Serveur MCP (FastMCP) lecture/écriture pour l'API REST IDhall (Humanperf Software) avec authentification JWT par utilisateur."
 readme = "README.md"
 license = "Apache-2.0"
