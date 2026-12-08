@@ -2,12 +2,15 @@
 
 > 🇬🇧 **English** | [🇫🇷 **Version française (README.fr.md)**](README.fr.md)
 
+![MCPIdhall — FastMCP Server for IDhall REST API v1](docs/assets/social-preview.png)
+
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
 [![FastMCP](https://img.shields.io/badge/MCP-FastMCP_4-6E56CF)](src/mcp_idhall/server.py)
 [![OpenAPI](https://img.shields.io/badge/OpenAPI-3.1.0_(208_endpoints)-6BA539?logo=openapiinitiative&logoColor=white)](docs/openapi.json)
 [![Docker](https://img.shields.io/badge/Docker-amd64_%7C_arm64-2496ED?logo=docker&logoColor=white)](Dockerfile)
 [![Build & Publish Docker](https://github.com/smilebob/MCPIdhall/actions/workflows/docker-publish.yml/badge.svg)](https://github.com/smilebob/MCPIdhall/actions/workflows/docker-publish.yml)
+[![Glama MCP Server](https://glama.ai/mcp/servers/smilebob/MCPIdhall/badges/score.svg)](https://glama.ai/mcp/servers/smilebob/MCPIdhall)
 
 **MCPIdhall** is an open-source **Model Context Protocol (MCP)** server built with **FastMCP**, providing full **read/write** access to the **IDhall REST API v1** (*Humanperf Software* — innovation management, continuous improvement, and action plan platform).
 
