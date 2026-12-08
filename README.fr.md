@@ -106,6 +106,33 @@ Chaque client MCP distant se connecte en HTTPS avec son propre jeton :
 | **Skill Agent (Antigravity)** | [`skills/idhall/SKILL.md`](skills/idhall/SKILL.md) | [`skills/idhall/SKILL.md`](skills/idhall/SKILL.md) |
 | **Spécification OpenAPI 3.1.0** | [`docs/openapi.json`](docs/openapi.json) | [`docs/openapi.json`](docs/openapi.json) |
 | **Synthèse API (208 endpoints)** | [`docs/IDHALL_API_SYNTHESE.md`](docs/IDHALL_API_SYNTHESE.md) | [`docs/IDHALL_API_SYNTHESE.md`](docs/IDHALL_API_SYNTHESE.md) |
+| **Changelog, Sécurité & Contribution** | [`CHANGELOG.md`](CHANGELOG.md) · [`SECURITY.md`](SECURITY.md) · [`CONTRIBUTING.md`](CONTRIBUTING.md) | [`CHANGELOG.md`](CHANGELOG.md) · [`SECURITY.md`](SECURITY.md) |
+| **Registre MCP & Découverte IA** | [`server.json`](server.json) · [`llms.txt`](llms.txt) | [`server.json`](server.json) · [`llms.txt`](llms.txt) |
+
+---
+
+## Clients IA & Écosystème compatibles
+
+| Client / Plateforme | Transport | Auth JWT par utilisateur |
+| :--- | :--- | :--- |
+| **Google Antigravity** | `stdio` ou `streamable-http` (`/mcp`) | `IDHALL_API_TOKEN` ou `Authorization: Bearer` |
+| **Claude Desktop / Claude Code** | `stdio` ou `streamable-http` | `IDHALL_API_TOKEN` ou `Authorization: Bearer` |
+| **Cursor / Windsurf / VS Code Copilot** | `stdio` ou `streamable-http` | `IDHALL_API_TOKEN` ou `Authorization: Bearer` |
+| **Docker / Portainer / Nginx Proxy Manager** | `streamable-http` (`ghcr.io/smilebob/mcpidhall:latest`) | En-tête par requête (0 secret serveur) |
+| **Postman / Bruno / Swagger UI** | OpenAPI 3.1.0 ([`docs/openapi.json`](docs/openapi.json)) | Bearer JWT |
+
+---
+
+## Questions fréquentes (FAQ)
+
+* **Comment connecter Claude Desktop, Cursor ou Antigravity à IDhall (Humanperf) ?**
+  Générez un jeton JWT personnel dans IDhall (`Mon compte > Connexion et sécurité > Jetons d'authentification pour l'API REST`) et configurez `MCPIdhall` en mode `stdio` ou `streamable-http`. Voir [`docs/GUIDE_UTILISATEUR.md`](docs/GUIDE_UTILISATEUR.md).
+* **Existe-t-il une spécification OpenAPI / Swagger pour l'API REST IDhall v1 ?**
+  Oui — [`docs/openapi.json`](docs/openapi.json) fournit un schéma OpenAPI 3.1.0 validé couvrant les 208 endpoints (128 chemins, 125 schémas typés).
+* **Peut-on déployer un serveur MCP IDhall en lecture seule ?**
+  Oui — définissez `IDHALL_READ_ONLY=true` pour bloquer tout `POST`/`PUT`/`PATCH`/`DELETE` côté serveur (`HTTP 403`).
+* **MCPIdhall gère-t-il l'envoi de pièces jointes ?**
+  Oui — `idhall_upload_resource` téléverse des fichiers binaires en `multipart/form-data` (RFC 7578) sur les initiatives, analyses d'opportunité, tâches de plan d'action, axes, évènements et risques.
 
 ### Installer la Skill Agent (Antigravity)
 

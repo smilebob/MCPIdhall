@@ -1,0 +1,31 @@
+# MCPIdhall
+
+> Open-source FastMCP Model Context Protocol (MCP) server for the IDhall REST API v1 (Humanperf Software — innovation management, continuous improvement, Lean/DMAIC, and action-plan platform).
+
+## Overview
+- Repository: https://github.com/smilebob/MCPIdhall
+- License: Apache-2.0
+- Container Image (multi-arch linux/amd64, linux/arm64): ghcr.io/smilebob/mcpidhall:latest
+- Transports: stdio (local desktop MCP clients) and streamable-http / sse (multi-user HTTP server)
+- Authentication: Strict per-user IDhall JWT (RBAC enforced by IDhall; zero shared credentials)
+- Coverage: 34 curated MCP tools + universal escape hatch covering 100% of all 208 IDhall REST API v1 endpoints, including RFC 7578 multipart/form-data binary uploads
+
+## Key Documentation
+- [README (English)](https://github.com/smilebob/MCPIdhall/blob/main/README.md)
+- [README (French)](https://github.com/smilebob/MCPIdhall/blob/main/README.fr.md)
+- [User Guide — Beginner to Professional (EN)](https://github.com/smilebob/MCPIdhall/blob/main/docs/USER_GUIDE.md)
+- [Guide Utilisateur — Débutant à Professionnel (FR)](https://github.com/smilebob/MCPIdhall/blob/main/docs/GUIDE_UTILISATEUR.md)
+- [Docker, Portainer & Nginx Proxy Manager Guide (EN)](https://github.com/smilebob/MCPIdhall/blob/main/docs/DOCKER_PORTAINER_GUIDE.md)
+- [Guide Docker, Portainer & NPM (FR)](https://github.com/smilebob/MCPIdhall/blob/main/docs/GUIDE_DOCKER_PORTAINER.md)
+- [OpenAPI 3.1.0 Specification (128 paths, 208 operations, 125 schemas)](https://github.com/smilebob/MCPIdhall/blob/main/docs/openapi.json)
+- [IDhall REST API v1 Synthesis (208 endpoints)](https://github.com/smilebob/MCPIdhall/blob/main/docs/IDHALL_API_SYNTHESE.md)
+- [Antigravity Agent Skill](https://github.com/smilebob/MCPIdhall/blob/main/skills/idhall/SKILL.md)
+- [Security Policy](https://github.com/smilebob/MCPIdhall/blob/main/SECURITY.md)
+
+## Compatible MCP Clients
+- Google Antigravity
+- Claude Desktop & Claude Code
+- Cursor
+- VS Code (GitHub Copilot MCP)
+- Windsurf
+- Any MCP 2025 Streamable HTTP or stdio client

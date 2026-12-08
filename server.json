@@ -1,0 +1,54 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.smilebob/mcp-idhall",
+  "title": "MCPIdhall — IDhall REST API v1 MCP Server",
+  "description": "FastMCP read/write MCP server for IDhall (Humanperf Software) REST API v1 with per-user JWT RBAC, 34 curated tools covering all 208 endpoints, binary uploads, OpenAPI 3.1.0, and hardened multi-arch Docker.",
+  "version": "0.3.0",
+  "repository": {
+    "url": "https://github.com/smilebob/MCPIdhall",
+    "source": "github"
+  },
+  "websiteUrl": "https://github.com/smilebob/MCPIdhall#readme",
+  "packages": [
+    {
+      "registryType": "oci",
+      "identifier": "ghcr.io/smilebob/mcpidhall:latest",
+      "transport": {
+        "type": "streamable-http",
+        "url": "http://127.0.0.1:8000/mcp"
+      },
+      "environmentVariables": [
+        {
+          "name": "IDHALL_ALLOWED_HOSTS",
+          "description": "Comma-separated allowed HTTPS IDhall hostnames (default: *.idhall.com)",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "IDHALL_ALLOW_PRIVATE_NETWORKS",
+          "description": "Set to true only for internal on-premise IDhall deployments (default: false)",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "IDHALL_READ_ONLY",
+          "description": "Set to true to block all POST/PUT/PATCH/DELETE requests server-side (default: false)",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "IDHALL_LANGUAGE",
+          "description": "Accept-Language header sent to IDhall (e.g. en, fr)",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "IDHALL_TIMEZONE",
+          "description": "IDhall-Timezone header (e.g. UTC, Europe/Paris)",
+          "isRequired": false,
+          "isSecret": false
+        }
+      ]
+    }
+  ]
+}
