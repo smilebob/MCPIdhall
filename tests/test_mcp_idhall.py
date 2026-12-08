@@ -329,3 +329,18 @@ async def test_upload_resource_tool_validations() -> None:
         await idhall_upload_resource("idea", 42, "a.txt", valid_b64)
     with pytest.raises(ValueError, match="task_id"):
         await idhall_upload_resource("action-plan-task", 42, "a.txt", valid_b64)
+
+
+async def test_all_tools_meet_tdqs_schema_standards() -> None:
+    """Anti-regression guard enforcing TDQS v1.2 schema & description quality across all 34 tools."""
+    tools = await mcp.list_tools()
+    assert len(tools) == 34
+    for tool in tools:
+        assert tool.annotations is not None, f"Missing ToolAnnotations on {tool.name}"
+        desc = (tool.description or "").strip()
+        assert len(desc) >= 150, f"Tool description too short ({len(desc)} chars) on {tool.name}"
+        props = (tool.parameters or {}).get("properties", {})
+        for pname, pdef in props.items():
+            assert (pdef.get("description") or "").strip(), (
+                f"Missing parameter description for {tool.name}.{pname}"
+            )
