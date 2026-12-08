@@ -1,93 +1,71 @@
 # IDhall REST API v1 Cheatsheet
 
-Verified reference of properties, enums, filter keys, workflow transition payloads, and known behaviors from the official IDhall REST API v1 catalog (208 endpoints).
+Verified properties, filter keys, enums, transition payloads, and pitfalls from the 208-endpoint IDhall REST API v1 spec. **Use this directly — do not call `idhall_get_endpoint_spec` for operations covered here.**
 
 ---
 
-## 1. Known API Behaviors & Pitfalls
+## 1. API Efficiency & Pitfalls
 
-* **Minimal default projection:** `GET` endpoints return only `{id, title}` (or `{id, first_name, last_name}` for users) unless `props` is explicitly passed.
-* **Structured `filter` on `GET`:** Handled automatically by `MCPIdhall` (sends all query params in the JSON body when `filter` is present, since IDhall reads either the query string OR the JSON body, never both).
-* **`order_by` limitations:** Not all properties are valid `order_by` keys (e.g., `order_by=creation_time` on `/users` returns `HTTP 400`). For small collections (`<= 100`), fetch with `page_size: 100` and sort client-side.
-* **Progress updates require `APPROVED` stage (`HTTP 405`):** Calling `idhall_update_task_progress` or `idhall_update_idea_implementation_progress` before the initiative is in implementation returns `HTTP 405` (`issue_code=2120`).
-* **Draft vs Live verification:** Always pass `extra_fields.submission_options: {"approver": <user_id>}` when publishing with a known approver, and check `idhall_get_idea_stage` if workflow transitions return `HTTP 405` (`issue_code=2121`: not awaiting decision).
+* **Minimal default projection:** `GET` returns only `{id, title}` (or `{id, first_name, last_name}`) unless `props` is passed. Request **only** the `props` needed.
+* **Server-side `filter` (saves calls & tokens):**
+  * Always include `"archived": false` unless archived records are requested; use `page_size: 100`.
+  * `MCPIdhall` automatically sends `filter` + query params in the JSON body on `GET`.
+  * **`UserFilter` uses `name`** (`{"name": "Smith", "archived": false}`), **NOT** `last_name` / `first_name` (`HTTP 400`).
+  * **Catalog filters (`organizations`, `sites`, `categories`, `classes`, `plans`) use `title`** (`{"title": "...", "archived": false}`) — 1 targeted call instead of paginating 100+ items.
+* **`order_by` limits:** Unsupported `order_by` fields return `HTTP 400`; for `<= 100` items, sort client-side.
+* **Progress requires `APPROVED` stage (`HTTP 405`, `issue_code=2120`):** `update_task_progress` and `update_idea_implementation_progress` only succeed while the initiative is in implementation.
 * **Dates at creation vs after creation:**
-  * At creation (`POST /ideas` or `POST /ideas/draft`): pass `extra_fields.implementation_timerange: {"start": "YYYY-MM-DD", "end": "YYYY-MM-DD"}`.
-  * Do **not** pass `implementation_start` / `implementation_end` in `PATCH /ideas/{id}` (returns `HTTP 400` disallowed property) — modify dates post-creation via `PATCH /api/v1/ideas/{id}/implementation` with `time_range: {"start": "...", "end": "..."}`.
-* **Rate limiting (`HTTP 429`):** `MCPIdhall` retries automatically with exponential backoff, but prefer `page_size: 100` batched queries over loops.
-* **Error format:** RFC 7807 `application/problem+json` (`title`, `detail`/`issuer`, `issue_code`, `status`).
+  * Creation (`POST /ideas` or `/ideas/draft`): `extra_fields.implementation_timerange: {"start": "YYYY-MM-DD", "end": "YYYY-MM-DD"}`.
+  * Post-creation: `PATCH /ideas/{id}` rejects `implementation_start`/`end` (`HTTP 400`) — use `PATCH /api/v1/ideas/{id}/implementation` with `{"time_range": {"start": "...", "end": "..."}}`.
+* **Workflow check:** Pass `extra_fields.submission_options: {"approver": <uid>}` on `POST /ideas`. If a transition fails with `HTTP 405` (`issue_code=2121`), check `idhall_get_idea_stage`.
+* **Rate limits (`HTTP 429`):** Auto-retried with backoff; still avoid N+1 loops and use `idhall_count_ideas` for counts.
+* **Errors:** RFC 7807 `application/problem+json` (`title`, `issuer`, `issue_code`, `status`).
 
 ---
 
-## 2. Key Object Properties (`props`)
+## 2. Verified Filter Keys & Minimal `props`
 
-### `Idea` (Initiatives)
-* **Identity & Scope:** `id`, `reference`, `title`, `plan`, `category`, `classes`, `targeted_sites`, `targeted_organizations`, `targeted_processes`, `targeted_products`, `risks`, `events`, `stakeholders`
-* **Content:** `context`, `description`, `benefits`, `memo`, `tags`
-* **People:** `author`, `authors`, `editor`, `approver`, `person_in_charge`, `sponsor`, `additional_members`, `implementation_coordinator`
-* **Workflow & Visibility:** `current_stage`, `approval_stage`, `implementation_ending_stage`, `archived`, `confidential`, `public_draft`
-* **Implementation:** `implementation_priority`, `implementation_start`, `implementation_end`, `implementation_actual_end`, `implementation_progress_value`, `implementation_progress_confidence`, `implementation_progress_comment`, `implementation_running_phase`, `implementation_tasks`
-* **Timestamps:** `creation_time`, `publication_time`, `update_time`
-
-### `IdeaFilter` (`filter` keys on `GET /ideas`)
-`id`, `title`, `keywords`, `plan`, `author`, `editor`, `approver`, `person_in_charge`, `sponsor`, `additional_member`, `current_stage`, `targeted_site`, `targeted_organization`, `targeted_process`, `targeted_product`, `category`, `class`, `risk`, `stakeholder`, `event`, `archived`, `confidential`, `followed`, `tag`, `creation_time`, `publication_time`, `update_time`.
-
-### `User` (`GET /users`)
-`id`, `reference`, `first_name`, `last_name`, `email`, `phone`, `job_title`, `expertise_area`, `lang`, `manager`, `site`, `organization`, `login`, `profiles`, `ext_id`, `archived`, `creation_time`, `update_time`.
+* **`IdeaFilter` (`GET /ideas`):** `id`, `title`, `keywords`, `plan`, `author`, `editor`, `approver`, `person_in_charge`, `sponsor`, `additional_member`, `current_stage` (`{"status": "..."}`), `targeted_site`, `targeted_organization`, `targeted_process`, `targeted_product`, `category`, `class`, `risk`, `stakeholder`, `event`, `implementation` (`{"coordinator", "priority", "end_date": {"from", "to"}, "progress", "confidence"}`), `archived`, `confidential`, `followed`, `tag`, `creation_time`, `publication_time`, `update_time`.
+* **`UserFilter` (`GET /users`):** `id`, `name`, `email`, `job_title`, `site`, `organization`, `manager`, `profile`, `login`, `ext_id`, `archived`.
+* **`PlanFilter` (`GET /plans`):** `id`, `title`, `keywords`, `in_progress`, `awaiting_launch`, `obsolete`, `perspective`, `sponsor`, `default_approver`, `archived`.
+* **Catalog filters (`organizations`, `sites`, `categories`, `classes`, `processes`, `products`, `risks`, `events`, `stakeholders`):** `id`, `title`, `keywords` (where supported), `approver`, `archived`.
+* **`Idea` `props`:**
+  * *Light cockpit:* `["id", "title", "current_stage", "implementation_end", "implementation_progress_value", "implementation_progress_confidence"]`
+  * *Full scope:* `reference`, `plan`, `category`, `classes`, `targeted_sites`, `targeted_organizations`, `targeted_processes`, `targeted_products`, `risks`, `events`, `stakeholders`, `context`, `description`, `benefits`, `memo`, `tags`, `author`, `authors`, `editor`, `approver`, `person_in_charge`, `sponsor`, `additional_members`, `implementation_coordinator`, `implementation_priority`, `implementation_start`, `implementation_actual_end`, `implementation_running_phase`, `creation_time`, `publication_time`, `update_time`.
+* **`User` `props`:** `id`, `first_name`, `last_name`, `email`, `job_title`, `site`, `organization`, `manager`, `profiles`, `archived`.
 
 ---
 
-## 3. Verified Enums (IDhall REST API v1)
+## 3. Verified Enums (IDhall v1)
 
-### All 13 `IdeaStage.status` Values
-| Status | Meaning |
-| :--- | :--- |
-| `DRAFT` | Draft (not yet in live workflow) |
-| `SUBMITTED` | Submitted / registered — awaiting decision |
-| `DETAILS_REQUESTED` | Additional details requested from editor/author |
-| `EXPERTISE_REQUESTED` | Expert assessment requested |
-| `ASSESSED_BY_EXPERT` | Expert assessment completed — back to approver |
-| `APPROVER_CHANGED` | Transferred to a new approver |
-| `PUT_ON_HOLD` | On standby until `due_date` |
-| `APPROVED` | Approved / implementation active |
-| `REJECTED` | Rejected (terminal) |
-| `IMPLEMENTED_WITH_SUCCESS` | Implementation finished with success (awaiting audit/closure) |
-| `IMPLEMENTED_WITHOUT_SUCCESS` | Implementation finished without success (awaiting closure) |
-| `CLOSED_WITH_SUCCESS` | Closed with success (terminal) |
-| `CLOSED_WITHOUT_SUCCESS` | Closed without success (terminal) |
-
-### Other Verified Enums
-* **Implementation Priority (`priority`):** `HIGH`, `NORMAL`, `LOW`
-* **Progress Confidence (`confidence` on implementation & tasks):** `VERY_LOW`, `LOW`, `MEDIUM`, `HIGH`, `VERY_HIGH`
-* **Contribution Sentiment (`contributions.sentiment`):** `UNFAVORABLE`, `NOT_VERY_FAVORABLE`, `MIXED`, `FAVORABLE`, `VERY_FAVORABLE`
-* **Effectiveness Audit Sentiment (`audits.sentiment`):** `VERY_NEGATIVE`, `NEGATIVE`, `MIXED`, `POSITIVE`, `VERY_POSITIVE`
-* **Opportunity Analysis Ratings (`benefits_rating`, `achievability_rating`):** `VERY_LOW`, `LOW`, `AVERAGE`, `GOOD`, `EXCELLENT`, `AUTO`
-* **Idea Resources Target Field (`POST /ideas/{id}/resources?field=...`):** `context`, `description`, `benefits`
+* **13 `IdeaStage.status` values:** `DRAFT`, `SUBMITTED`, `DETAILS_REQUESTED`, `EXPERTISE_REQUESTED`, `ASSESSED_BY_EXPERT`, `APPROVER_CHANGED`, `PUT_ON_HOLD`, `APPROVED`, `REJECTED`, `IMPLEMENTED_WITH_SUCCESS`, `IMPLEMENTED_WITHOUT_SUCCESS`, `CLOSED_WITH_SUCCESS`, `CLOSED_WITHOUT_SUCCESS`.
+* **Priority:** `HIGH`, `NORMAL`, `LOW`.
+* **Progress `confidence`:** `VERY_LOW`, `LOW`, `MEDIUM`, `HIGH`, `VERY_HIGH`.
+* **Contribution `sentiment`:** `UNFAVORABLE`, `NOT_VERY_FAVORABLE`, `MIXED`, `FAVORABLE`, `VERY_FAVORABLE`.
+* **Effectiveness Audit `sentiment`:** `VERY_NEGATIVE`, `NEGATIVE`, `MIXED`, `POSITIVE`, `VERY_POSITIVE`.
+* **Opportunity Analysis ratings (`benefits_rating`, `achievability_rating`):** `VERY_LOW`, `LOW`, `AVERAGE`, `GOOD`, `EXCELLENT`, `AUTO`.
+* **Idea resource `field` query param (`POST /ideas/{id}/resources`):** `context`, `description`, `benefits`.
 
 ---
 
-## 4. Complete Workflow Transition Payloads
+## 4. Verified Creation & Transition Payloads
 
-### Creation & Draft Publication
-| Endpoint / Tool | Key Fields |
-| :--- | :--- |
-| `idhall_create_idea` (`POST /ideas`) | Required: `title` (<= 150 chars), `plan` (+ plan-specific required fields from `get_idea_input_availability`). Useful `extra_fields`: `benefits`, `targeted_organizations`, `category`, `sponsor`, `implementation_coordinator`, `implementation_timerange: {"start", "end"}`, `submission_options: {"approver", "comment"}`. |
-| `idhall_create_idea_draft` (`POST /ideas/draft`) | Required: `title`. All other fields optional. |
-| `idhall_publish_idea_draft` (`POST /ideas/{id}/publish`) | Optional `payload`: `approver` (user ID), `comment`, `comment_resources`. |
+* **`idhall_create_idea` (`POST /ideas`):** `title` (<= 150), `plan`, `context`, `description`, `extra_fields`: `benefits`, `targeted_organizations`, `category`, `sponsor`, `implementation_coordinator`, `implementation_timerange: {"start", "end"}`, `submission_options: {"approver", "comment"}`.
+* **`idhall_create_idea_draft` (`POST /ideas/draft`):** `title` required; all other fields optional.
+* **`idhall_publish_idea_draft` (`POST /ideas/{id}/publish`):** optional `payload`: `approver`, `comment`, `comment_resources`.
 
-### All 10 Stage Transitions + `cancel` (`idhall_transition_idea_stage`)
-| Action | Required `payload` Fields | Optional `payload` Fields | Resulting Status |
+| `idhall_transition_idea_stage` action | Required `payload` | Optional `payload` | Resulting status |
 | :--- | :--- | :--- | :--- |
-| `request-details` | `comment` | `due_date` (`YYYY-MM-DD`), `comment_resources` | `DETAILS_REQUESTED` |
-| `request-expertise` | `addressee` (user ID), `comment` | `due_date` (`YYYY-MM-DD`), `comment_resources` | `EXPERTISE_REQUESTED` |
-| `change-approver` | `addressee` (user ID), `comment` | `comment_resources` | `APPROVER_CHANGED` |
-| `standby` | `due_date` (`YYYY-MM-DD`), `comment` | `comment_resources` | `PUT_ON_HOLD` |
-| `approve--request-implementation-schedule` | `addressee` (user ID) | `due_date`, `comment`, `comment_resources` | `APPROVED` |
-| `approve--launch-implementation` | `implementation_coordinator` (user ID), `time_range: {"start", "end"}` | `priority`, `comment`, `comment_resources` | `APPROVED` |
-| `approve--end-implementation` | `implementation_coordinator` (user ID), `comment` | `status` (`IMPLEMENTED_WITH_SUCCESS` \| `IMPLEMENTED_WITHOUT_SUCCESS`), `comment_resources` | `IMPLEMENTED_*` |
-| `reject` | `comment` | `rejection_reason` (ID from `idea-rejection-reasons`), `comment_resources` | `REJECTED` |
-| `end-implementation` | `comment` | `status` (`IMPLEMENTED_WITH_SUCCESS` \| `IMPLEMENTED_WITHOUT_SUCCESS`), `comment_resources` | `IMPLEMENTED_*` |
-| `close` | `comment` | `status` (`CLOSED_WITH_SUCCESS` \| `CLOSED_WITHOUT_SUCCESS`), `comment_resources` | `CLOSED_*` |
+| `request-details` | `comment` | `due_date`, `comment_resources` | `DETAILS_REQUESTED` |
+| `request-expertise` | `addressee`, `comment` | `due_date`, `comment_resources` | `EXPERTISE_REQUESTED` |
+| `change-approver` | `addressee`, `comment` | `comment_resources` | `APPROVER_CHANGED` |
+| `standby` | `due_date`, `comment` | `comment_resources` | `PUT_ON_HOLD` |
+| `approve--request-implementation-schedule` | `addressee` | `due_date`, `comment`, `comment_resources` | `APPROVED` |
+| `approve--launch-implementation` | `implementation_coordinator`, `time_range: {"start", "end"}` | `priority`, `comment`, `comment_resources` | `APPROVED` |
+| `approve--end-implementation` | `implementation_coordinator`, `comment` | `status` (`IMPLEMENTED_*`), `comment_resources` | `IMPLEMENTED_*` |
+| `reject` | `comment` | `rejection_reason` (ID), `comment_resources` | `REJECTED` |
+| `end-implementation` | `comment` | `status` (`IMPLEMENTED_*`), `comment_resources` | `IMPLEMENTED_*` |
+| `close` | `comment` | `status` (`CLOSED_*`), `comment_resources` | `CLOSED_*` |
 | `cancel` | *(none — `DELETE /ideas/{id}/stages/current`)* | — | Previous stage |
 
 ---

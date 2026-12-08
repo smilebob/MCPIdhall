@@ -13,71 +13,51 @@ description: >-
 
 # IDhall Operational Skill (via MCPIdhall)
 
-Use this skill for every interaction with an **IDhall** instance (*Humanperf Software*) through the `idhall` MCP server (`idhall_*` tools). It is 100% generic and adapts dynamically to any IDhall instance, organization, and user RBAC profile.
+Generic, token- and API-efficient playbook for any **IDhall** instance (*Humanperf Software*) via the `idhall` MCP server.
 
 ---
 
-## 1. Core Operating Rules
+## 1. Token & API Call Efficiency (Highest Priority)
 
-1. **Always respond in the user's language** (French, English, etc.) regardless of the language of this skill, using clear, operational business terminology (see FR/EN glossary in [IDhall Concepts](./references/idhall_concepts.md)).
-2. **Never hardcode instance IDs:** Always discover users, plans, organizations, sites, categories, and mandatory fields dynamically from the live IDhall instance (`idhall_whoami`, `idhall_list_reference_items`, `idhall_list_users`, `idhall_get_idea_input_availability`).
-3. **Identify the caller first:** Call `idhall_whoami` (`props: ["id", "first_name", "last_name", "site", "organization"]`) once per session to obtain the authenticated user's numeric `id` (`sub`) before setting roles or filtering by `person_in_charge`, `approver`, `author`, or `owner`.
-4. **Always pass `props` on read calls:** IDhall `GET` endpoints return only minimal fields (`id`, `title`) by default. Explicitly request all properties needed for the task (see [API Cheatsheet](./references/api_cheatsheet.md)).
-5. **Respect rate limits (`HTTP 429`):** Prefer server-side `filter` + `page_size: 100` over N+1 per-item loops.
-6. **Never guess undocumented payloads:** For any unfamiliar endpoint, inspect its exact schema with `idhall_search_endpoints` + `idhall_get_endpoint_spec` (0 network calls — local 208-endpoint catalog) before calling `idhall_api_request`.
+Every MCP call costs both network/rate-limit budget (`HTTP 429`) and context tokens. Enforce strictly:
+
+1. **Session-cache metadata — never re-fetch:** Call `idhall_whoami`, `plans`, `input_availability`, `categories`, or reference catalogs **at most once per session**; reuse results from conversation memory.
+2. **Parallelize independent reads:** Issue independent read calls (e.g., `whoami` + `plans` + `categories`) **in the same turn** to minimize turns and context replay.
+3. **Filter server-side before paginating:**
+   * Always pass `archived: false` (unless archived items are requested) and `page_size: 100`.
+   * Lookup by name/title in **1 call** using verified filter keys: `UserFilter` uses `{"name": "..."}` (NOT `last_name`), `OrganizationFilter`/`SiteFilter`/`CategoryFilter` use `{"title": "..."}`.
+   * Use `idhall_count_ideas` instead of `idhall_list_ideas` when only counts/KPIs are needed.
+4. **Minimal `props` projection (no N+1 loops):** IDhall `GET` returns only `{id, title}` by default. Request **only the exact `props` needed** in one batched `list` call — never loop `idhall_get_idea` after `idhall_list_ideas`.
+5. **Skip `get_endpoint_spec` for known operations:** All standard endpoints, enums, filters, and all 10 stage transitions are already verified in [API Cheatsheet](./references/api_cheatsheet.md). Only call `idhall_search_endpoints` + `idhall_get_endpoint_spec` for specialized endpoints outside the cheatsheet (avoids loading 15–30 KB JSON specs).
+6. **Single-shot writes:** Populate all known fields (`context`, `description`, `benefits`, required scope fields, `implementation_timerange`, `submission_options`) in the **single** `idhall_create_idea` / `draft` call. Do not run redundant post-creation `PATCH` or `GET` calls unless an error occurs. For bulk task setup, batch creates in parallel or use `PUT /ideas/{id}/action-plan/tasks`.
+7. **Progressive reference loading:** Do **not** read all files in `references/` upfront. Read only the specific file (and section) required by the task.
 
 ---
 
-## 2. Mandatory Initiative Creation Discipline
+## 2. Core Operating & Creation Rules
 
-Whenever creating a new initiative, check what the user has already provided, dynamically inspect available plans and plan-specific mandatory fields (`idhall_get_idea_input_availability(plan_id=...)`), and **ask all missing key decisions in one concise grouped prompt** (unless `/grill-me` is active, in which case ask one by one):
-
-1. **Publish now or save as draft?** (`idhall_create_idea` vs `idhall_create_idea_draft`).
-2. **Who should be set as Approver?** (`extra_fields.submission_options.approver` — current user from `idhall_whoami`, or another user from `idhall_list_users`).
-   * **Publication rule:** If the designated approver is the **current user** (and the user did not request a draft), publish directly via `idhall_create_idea` with `submission_options: {"approver": <current_user_id>}`.
-   * **No auto-approval:** **Never** automatically execute `approve--launch-implementation` (or any other approval transition) without an explicit user request.
-3. **Desired start and end dates:** Always ask for planned start and end dates (`YYYY-MM-DD`) so `extra_fields.implementation_timerange: {"start": "...", "end": "..."}` is populated right at creation.
-4. **Plan & mandatory fields:** Confirm `plan` and every `required: true` field returned by `idhall_get_idea_input_availability(plan_id=...)` (e.g., `targeted_organizations`, `targeted_sites`, `category`).
-5. **Roles & external contacts:** Clarify `sponsor` / `implementation_coordinator` if relevant. If a named business contact has **no IDhall user account** (verified via `idhall_list_users`), record them explicitly in `description` (and/or link a Stakeholder contact if used on the instance).
-6. **Post-creation check:** Verify the resulting stage (`idhall_get_idea_stage`) if publishing, and offer to add initial action-plan tasks (`idhall_create_action_plan_task`).
+* **Respond in the user's language** (French, English, etc.) with direct operational terminology.
+* **Never hardcode instance IDs:** Resolve user, plan, org, and category IDs dynamically from the live instance.
+* **Mandatory Guided Creation (ask missing items in ONE grouped prompt, unless `/grill-me` is active):**
+  1. **Publish now or save as draft?** (`idhall_create_idea` vs `idhall_create_idea_draft`).
+  2. **Approver (`submission_options.approver`):** Ask who approves (current user from `whoami` or another user via `UserFilter.name`). If approver is the **current user** (and draft was not requested), publish directly via `idhall_create_idea`. **Never auto-approve** (`approve--launch-implementation`) unless explicitly requested.
+  3. **Start & end dates (`implementation_timerange`):** Ask for planned `start` and `end` (`YYYY-MM-DD`) to fill at creation.
+  4. **Plan & mandatory fields:** Check `idhall_get_idea_input_availability(plan_id=...)` once; only fetch reference catalogs for fields actually required or requested.
+  5. **External contacts (no IDhall account):** Verify with `idhall_list_users(filter={"name": "..."})`; if absent, record explicitly in `description`.
 
 ---
 
 ## 3. Write Safety & Confirmation Guardrails
 
-`MCPIdhall` operates in **read/write** mode with the caller's live JWT RBAC permissions:
-
-* **Always require explicit confirmation BEFORE executing:**
-  * Any permanent deletion (`idhall_delete_idea`, `idhall_delete_action_plan_task`, or `DELETE` via `idhall_api_request`).
-  * Any high-impact or terminal workflow transition: `reject`, `close`, `cancel`, `approve--launch-implementation`, `approve--end-implementation`, or publishing a draft (`idhall_publish_idea_draft`) when not already explicitly requested.
-  * Any **bulk mutation** affecting **more than 1 initiative or task** — display exact target IDs, titles, and action before executing.
-* **Low-friction execution when explicitly requested by the user:**
-  * All read operations (`GET`, counts, reports, endpoint lookup).
-  * Creating a draft (`idhall_create_idea_draft`), publishing when explicitly confirmed (or when current user is approver and publish was chosen), updating memos/tags/contributions, and updating a single task or initiative field/progress.
+* **Require explicit confirmation BEFORE:** permanent deletions (`DELETE`), high-impact/terminal transitions (`reject`, `close`, `cancel`, `approve--*`), publishing an existing draft if not requested, or any **bulk mutation (`> 1` item)** (show target IDs + titles first).
+* **No extra friction for explicit single-item actions:** reads, drafts, confirmed publication, single updates, contributions, memos, tags, and single progress updates.
 
 ---
 
-## 4. End-to-End Workflows (Read Reference Runbooks On Demand)
+## 4. Reference Routing (Load Only What Is Needed)
 
-Select the appropriate runbook in [Workflow Runbooks](./references/workflows.md) based on the user's goal:
-
-| # | Workflow | When to use |
-| :-: | :--- | :--- |
-| **1** | **Guided Initiative Creation** | Capturing a field need, irritant, or improvement idea into a structured draft or published initiative with dates, approver, and initial tasks. |
-| **2** | **Portfolio Cockpit & Reporting** | *"My initiatives"*, approval queues, overdue items, management review KPIs, and prioritized action lists. |
-| **3** | **Instruction & Opportunity Analysis** | Maturing a submitted initiative: requesting details/expertise, changing approver, standby, and scoring Benefits vs Achievability. |
-| **4** | **Workflow Stage Transitions** | Executing any of the 10 stage transitions or `cancel` safely with verified payloads. |
-| **5** | **Action Plan & Implementation Tracking** | Structuring phase templates (DMAIC/PDCA), sections (lots), tasks, owners, dates, progress `%`, and confidence levels. |
-| **6** | **Collaboration, Resources & Knowledge** | Logging emails/meetings as contributions (with sentiment), updating memos/tags, attaching files, URLs, or linked initiatives. |
-| **7** | **Effectiveness Verification & Closure** | Ending implementation, recording post-implementation effectiveness audits (`audits`), and formally closing initiatives. |
-| **8** | **Universal 208-Endpoint & GRC Access** | Managing risks, triggering events, stakeholders/contacts, submission guidances, selections, or any specialized endpoint. |
-
----
-
-## 5. Reference Library (Progressive Disclosure)
-
-Load only the reference file(s) needed for the current task:
-
-* [IDhall Concepts, Lifecycle & FR/EN Glossary](./references/idhall_concepts.md) — Platform philosophy, hierarchy, role matrix, complete 13-state workflow diagram, opportunity analysis, action plans, effectiveness audits, and GRC links.
-* [Workflow Runbooks](./references/workflows.md) — Detailed step-by-step procedures and output templates for all 8 workflows.
-* [IDhall REST API v1 Cheatsheet](./references/api_cheatsheet.md) — Verified properties, filters, exact enums (13 stage statuses, confidence, sentiment, ratings, priority), all transition payloads, known API pitfalls, and all 23 reference catalogs.
+| Need | Read this reference |
+| :--- | :--- |
+| **Exact filters, enums, transition payloads, API pitfalls** *(load first for API calls)* | [API Cheatsheet](./references/api_cheatsheet.md) |
+| **Step-by-step runbooks (8 workflows — read only the needed section)** | [Workflow Runbooks](./references/workflows.md) |
+| **IDhall methodology, 13-state diagram, roles, GRC, FR/EN glossary** *(only if modeling/explaining IDhall)* | [IDhall Concepts](./references/idhall_concepts.md) |
