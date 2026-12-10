@@ -34,7 +34,7 @@ LABEL org.opencontainers.image.title="MCPIdhall" \
       io.modelcontextprotocol.server.name="io.github.smilebob/mcp-idhall"
 
 # Utilisateur non-root dédié + patchs sécurité OS + suppression pip/setuptools inutilisés au runtime
-ARG OS_PATCH_REV=2026-12-08
+ARG OS_PATCH_REV=2026-12-10
 RUN echo "OS patch rev: ${OS_PATCH_REV}" >/dev/null \
     && apt-get update \
     && apt-get upgrade -y --no-install-recommends \
