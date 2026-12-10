@@ -1,5 +1,7 @@
 # Fiche Architecture et Sécurité — Serveur MCP IDhall (`MCPIdhall`)
 
+> [**English version (IT_SECURITY_BRIEF.md)**](IT_SECURITY_BRIEF.md) | **Français**
+
 Document de synthèse destiné aux revues d'architecture, de sécurité et d'exploitation DSI.
 
 ## 1. Objet et principe général

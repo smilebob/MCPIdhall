@@ -29,7 +29,7 @@ docker run -d \
   --name mcp-idhall \
   --restart unless-stopped \
   -p 8000:8000 \
-  -e IDHALL_ALLOWED_HOSTS="*" \
+  -e IDHALL_ALLOWED_HOSTS="*.idhall.com" \
   -e IDHALL_LANGUAGE="fr" \
   -e IDHALL_TIMEZONE="Europe/Paris" \
   ghcr.io/smilebob/mcpidhall:latest
@@ -91,7 +91,7 @@ services:
       - "8000:8000"
     environment:
       MCP_TRANSPORT: "streamable-http"
-      IDHALL_ALLOWED_HOSTS: "*"
+      IDHALL_ALLOWED_HOSTS: "*.idhall.com"
       IDHALL_LANGUAGE: "fr"
       IDHALL_TIMEZONE: "Europe/Paris"
     read_only: true
@@ -114,7 +114,7 @@ services:
     restart: unless-stopped
     environment:
       MCP_TRANSPORT: "streamable-http"
-      IDHALL_ALLOWED_HOSTS: "*"
+      IDHALL_ALLOWED_HOSTS: "*.idhall.com"
       IDHALL_LANGUAGE: "fr"
       IDHALL_TIMEZONE: "Europe/Paris"
     read_only: true
@@ -134,7 +134,7 @@ networks:
 
 > **Que veulent dire ces 4 variables ?**
 > * `MCP_TRANSPORT: "streamable-http"` → protocole MCP moderne (compatible Antigravity, Claude, Cursor…).
-> * `IDHALL_ALLOWED_HOSTS: "*"` → autorise toutes les instances IDhall en HTTPS. *(Pour limiter à une seule instance, remplacez `"*"` par `"mon-entreprise.idhall.com"`.)*
+> * `IDHALL_ALLOWED_HOSTS: "*.idhall.com"` → autorise les instances SaaS IDhall en HTTPS (défaut sécurisé). Pour verrouiller sur une seule instance, remplacez par `"mon-entreprise.idhall.com"`, ou ajoutez votre domaine on-premise séparé par une virgule.
 > * `IDHALL_LANGUAGE: "fr"` → langue des réponses/erreurs IDhall.
 > * `IDHALL_TIMEZONE: "Europe/Paris"` → fuseau horaire.
 

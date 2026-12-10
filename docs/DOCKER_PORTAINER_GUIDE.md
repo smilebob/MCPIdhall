@@ -25,7 +25,7 @@ docker run -d \
   --name mcp-idhall \
   --restart unless-stopped \
   -p 8000:8000 \
-  -e IDHALL_ALLOWED_HOSTS="*" \
+  -e IDHALL_ALLOWED_HOSTS="*.idhall.com" \
   -e IDHALL_LANGUAGE="en" \
   -e IDHALL_TIMEZONE="UTC" \
   ghcr.io/smilebob/mcpidhall:latest
@@ -74,7 +74,7 @@ services:
       - "8000:8000"
     environment:
       MCP_TRANSPORT: "streamable-http"
-      IDHALL_ALLOWED_HOSTS: "*"
+      IDHALL_ALLOWED_HOSTS: "*.idhall.com"
       IDHALL_LANGUAGE: "en"
       IDHALL_TIMEZONE: "UTC"
     read_only: true
@@ -97,7 +97,7 @@ services:
     restart: unless-stopped
     environment:
       MCP_TRANSPORT: "streamable-http"
-      IDHALL_ALLOWED_HOSTS: "*"
+      IDHALL_ALLOWED_HOSTS: "*.idhall.com"
       IDHALL_LANGUAGE: "en"
       IDHALL_TIMEZONE: "UTC"
     read_only: true
@@ -117,7 +117,7 @@ networks:
 
 > **Environment variables explained:**
 > * `MCP_TRANSPORT: "streamable-http"` → modern MCP protocol (endpoint `/mcp`).
-> * `IDHALL_ALLOWED_HOSTS: "*"` → allows any HTTPS IDhall instance (SaaS & on-premise). Set e.g. `"my-company.idhall.com"` to lock to a single instance.
+> * `IDHALL_ALLOWED_HOSTS: "*.idhall.com"` → allows all SaaS IDhall HTTPS instances (secure default). Set e.g. `"my-company.idhall.com"` to lock to a single instance, or `"*.idhall.com,idhall.my-company.internal"` for on-premise.
 > * `IDHALL_LANGUAGE` → `en`, `fr`, etc.
 > * `IDHALL_TIMEZONE` → e.g. `UTC`, `Europe/Paris`, `America/New_York`.
 

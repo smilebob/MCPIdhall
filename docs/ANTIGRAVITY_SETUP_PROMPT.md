@@ -23,7 +23,7 @@ Steps to perform:
 
 0. **Choose the deployment mode**
    - Ask me first which mode I want to configure:
-     1. **Remote MCP server (`streamable-http`)** — connect to an existing shared HTTPS MCP server (if I choose this mode, also ask me for the remote server URL).
+     1. **Remote MCP server (`streamable-http`)** — connect to an existing shared HTTPS (or local LAN HTTP) MCP server (if I choose this mode, also ask me for the remote server URL).
      2. **Local MCP server (`stdio`)** — install `MCPIdhall` directly on my machine using `git` + `uv`.
 
 1. **Locate Antigravity configuration (non-destructive)**
@@ -100,7 +100,7 @@ Paramètre optionnel :
 
 0. **Choix du mode d'installation**
    - Demande-moi d'abord quel mode je souhaite configurer :
-     1. **Serveur MCP distant (`streamable-http`)** — connexion à un serveur MCP HTTPS partagé (si je choisis ce mode, demande-moi également l'URL du serveur MCP distant).
+     1. **Serveur MCP distant (`streamable-http`)** — connexion à un serveur MCP partagé en HTTPS ou en HTTP sur réseau local (si je choisis ce mode, demande-moi également l'URL du serveur MCP distant).
      2. **Serveur MCP local (`stdio`)** — installation de `MCPIdhall` directement sur mon poste avec `git` + `uv`.
 
 1. **Repérer la configuration Antigravity (sans rien écraser)**

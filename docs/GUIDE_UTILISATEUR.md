@@ -274,7 +274,7 @@ Le dépôt inclut un [`Dockerfile`](../Dockerfile) multi-stage durci (utilisateu
      ```bash
      docker run -d --name mcp-idhall --restart unless-stopped \
        -p 127.0.0.1:8000:8000 \
-       -e IDHALL_ALLOWED_HOSTS="*" \
+       -e IDHALL_ALLOWED_HOSTS="*.idhall.com" \
        --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges:true \
        ghcr.io/<votre-user-ou-org>/mcp-idhall:latest
      ```
@@ -347,7 +347,8 @@ Chaque utilisateur configure son client MCP avec l'URL du serveur et **son propr
 | :--- | :---: | :--- | :--- |
 | `IDHALL_API_TOKEN` | En mode `stdio` | — | Jeton JWT IDhall personnel (ignoré si `Authorization: Bearer` est fourni en HTTP) |
 | `IDHALL_BASE_URL` | Non | Claim `iss` du JWT | URL HTTPS de votre instance IDhall (ex. `https://mon-entreprise.idhall.com`) |
-| `IDHALL_ALLOWED_HOSTS` | Non | `*.idhall.com` | Liste d'hôtes autorisés séparés par des virgules (protection SSRF) |
+| `IDHALL_ALLOWED_HOSTS` | Non | `*.idhall.com` | Liste d'hôtes HTTPS autorisés séparés par des virgules (protection SSRF) |
+| `MCP_AUDIT_LOG` | Non | `true` | Active la journalisation d'audit JSON sur `stderr` (sans secrets ni données métier) |
 | `IDHALL_LANGUAGE` | Non | `fr` | Valeur de l'en-tête `Accept-Language` (`fr`, `en`…) |
 | `IDHALL_TIMEZONE` | Non | — | Valeur de l'en-tête `IDhall-Timezone` (ex. `Europe/Paris`) |
 | `IDHALL_REFERENCE_JSON` | Non | `docs/idhall_api_reference.json` | Chemin alternatif vers l'export JSON du référentiel local |

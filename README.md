@@ -21,8 +21,8 @@
 * **Per-User JWT Authentication (Strict RBAC):** Every user supplies their own IDhall JWT token; no shared credentials are stored on the server. All actions strictly respect each user's IDhall access profile.
 * **100% Coverage of All 208 IDhall v1 Endpoints:** 33 curated, strongly-typed tools (initiatives, drafts, workflow transitions, action plans, contributions, memos, tags, opportunity analysis, users, 23 reference catalogs) + a universal `idhall_api_request` escape-hatch tool backed by a zero-latency local endpoint catalog.
 * **Dual Transport:** `stdio` (local desktop clients: Antigravity, Claude Desktop, Cursor, VS Code) and `streamable-http` / `sse` (shared multi-user team server).
-* **Resilient & Hardened:** Automatic exponential backoff on `HTTP 429` / `5xx`, structured RFC 7807 `application/problem+json` error formatting, non-root `read_only` multi-arch (`amd64`/`arm64`) Docker image published to **GHCR**.
-* **Complete Bilingual Documentation (EN / FR):** Embedded **OpenAPI 3.1.0** specification (`128` paths, `125` schemas), complete 208-endpoint synthesis, step-by-step user guide, and beginner-friendly Docker / Portainer / Nginx Proxy Manager guide.
+* **Resilient & Hardened:** Automatic exponential backoff on `HTTP 429` (and idempotent `5xx`), structured RFC 7807 `application/problem+json` error formatting, JSON audit logging (`stderr`, zero secrets), LAN-friendly anti-DNS-rebinding middleware, non-root `read_only` multi-arch (`amd64`/`arm64`) Docker image with SPDX SBOM & SLSA provenance published to **GHCR**.
+* **Complete Bilingual Documentation (EN / FR):** Embedded **OpenAPI 3.1.0** specification (`128` paths, `125` schemas), complete 208-endpoint synthesis, step-by-step user guide, Docker / Portainer / Nginx Proxy Manager guide, and 1-page IT / DSI Security Brief.
 
 ---
 
@@ -59,7 +59,7 @@ docker run -d \
   --name mcp-idhall \
   --restart unless-stopped \
   -p 127.0.0.1:8000:8000 \
-  -e IDHALL_ALLOWED_HOSTS="*" \
+  -e IDHALL_ALLOWED_HOSTS="*.idhall.com" \
   -e IDHALL_LANGUAGE="en" \
   -e IDHALL_TIMEZONE="UTC" \
   ghcr.io/smilebob/mcpidhall:latest
@@ -106,6 +106,7 @@ Each remote MCP client connects over HTTPS with its own user JWT:
 | **Project Overview** | [`README.md`](README.md) | [`README.fr.md`](README.fr.md) |
 | **User Guide (Beginner to Pro)** | [`docs/USER_GUIDE.md`](docs/USER_GUIDE.md) | [`docs/GUIDE_UTILISATEUR.md`](docs/GUIDE_UTILISATEUR.md) |
 | **Docker, Portainer & NPM Guide** | [`docs/DOCKER_PORTAINER_GUIDE.md`](docs/DOCKER_PORTAINER_GUIDE.md) | [`docs/GUIDE_DOCKER_PORTAINER.md`](docs/GUIDE_DOCKER_PORTAINER.md) |
+| **IT / DSI Architecture & Security Brief** | [`docs/IT_SECURITY_BRIEF.md`](docs/IT_SECURITY_BRIEF.md) | [`docs/DSI_SECURITY_BRIEF.md`](docs/DSI_SECURITY_BRIEF.md) |
 | **Agent Skill (Antigravity)** | [`skills/idhall/SKILL.md`](skills/idhall/SKILL.md) | [`skills/idhall/SKILL.md`](skills/idhall/SKILL.md) |
 | **One-Prompt Setup (Antigravity)** | [`docs/ANTIGRAVITY_SETUP_PROMPT.md`](docs/ANTIGRAVITY_SETUP_PROMPT.md) | [`docs/ANTIGRAVITY_SETUP_PROMPT.md`](docs/ANTIGRAVITY_SETUP_PROMPT.md#version-française--installation-en-1-prompt-pour-antigravity-distant-ou-local) |
 | **OpenAPI 3.1.0 Spec (208 endpoints)** | [`docs/openapi.json`](docs/openapi.json) | [`docs/openapi.json`](docs/openapi.json) |

@@ -201,7 +201,8 @@ uv run mcp-idhall --transport streamable-http --host 127.0.0.1 --port 8000
 | :--- | :---: | :--- | :--- |
 | `IDHALL_API_TOKEN` | In `stdio` mode | — | Personal IDhall JWT (ignored when HTTP `Authorization: Bearer` is present) |
 | `IDHALL_BASE_URL` | No | JWT `iss` claim | HTTPS URL of your IDhall instance |
-| `IDHALL_ALLOWED_HOSTS` | No | `*.idhall.com` (`*` in Docker) | Comma-separated allowed hostnames (SSRF protection) |
+| `IDHALL_ALLOWED_HOSTS` | No | `*.idhall.com` | Comma-separated allowed HTTPS hostnames (SSRF protection) |
+| `MCP_AUDIT_LOG` | No | `true` | Emit structured JSON audit logs on `stderr` (no secrets or payloads) |
 | `IDHALL_LANGUAGE` | No | `fr` | `Accept-Language` header (`en`, `fr`, …) |
 | `IDHALL_TIMEZONE` | No | — | `IDhall-Timezone` header (e.g., `UTC`, `Europe/Paris`) |
 | `IDHALL_REFERENCE_JSON` | No | `docs/idhall_api_reference.json` | Path to local API reference catalog |

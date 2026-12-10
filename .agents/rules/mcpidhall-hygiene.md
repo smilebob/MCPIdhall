@@ -14,5 +14,10 @@ trigger: always_on
 
 3. **Pre-Push Quality & Skill Integrity Gate:**
    - Before committing or pushing to `main`, run and confirm zero errors on:
-     `uv run ruff check src tests`, `uv run mypy src`, `uv run pip-audit --skip-editable`, and `uv run pytest -v` (which includes `tests/test_skill_integrity.py`).
+     `uv run ruff check src tests scripts`, `uv run mypy src`, `uv run pip-audit --skip-editable`, and `uv run pytest -v` (which includes `tests/test_skill_integrity.py`).
    - Whenever `skills/idhall/` is updated, sync it to `~/.gemini/config/skills/idhall/`.
+
+4. **Bilingual Documentation (FR / EN) & Antigravity Prompt Gate (Before Every Commit):**
+   - **Every user-facing document must be maintained in both French and English** (`README.md` / `README.fr.md`, `docs/USER_GUIDE.md` / `docs/GUIDE_UTILISATEUR.md`, `docs/DOCKER_PORTAINER_GUIDE.md` / `docs/GUIDE_DOCKER_PORTAINER.md`, `docs/IT_SECURITY_BRIEF.md` / `docs/DSI_SECURITY_BRIEF.md`, `SECURITY.md`, `docs/ANTIGRAVITY_SETUP_PROMPT.md`).
+   - Before every commit, verify that all documentation reflects the current state of the codebase (tool count, environment variables, security defaults, version numbers, Docker flags).
+   - Before every commit, explicitly verify that `docs/ANTIGRAVITY_SETUP_PROMPT.md` (both English and French prompts) is up to date with the current transport modes, skill file list, install paths, and configuration format.

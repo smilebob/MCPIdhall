@@ -21,8 +21,8 @@
 * **Authentification JWT par utilisateur (RBAC strict) :** chaque utilisateur fournit son propre jeton JWT IDhall ; aucun secret partagé côté serveur.
 * **100 % des 208 endpoints IDhall v1 couverts :** 33 outils métier typés (initiatives, brouillons, workflow, plans d'action, contributions, mémo, tags, analyse d'opportunité, utilisateurs, 23 référentiels) + un outil universel `idhall_api_request` couplé à un catalogue local instantané (0 requête réseau).
 * **Double transport :** `stdio` (local : Antigravity, Claude Desktop, Cursor, VS Code) et `streamable-http` / `sse` (serveur d'équipe multi-utilisateurs).
-* **Résilient & sécurisé :** backoff exponentiel automatique sur `HTTP 429` / `5xx`, erreurs RFC 7807 formatées, image Docker non-root `read_only` multi-arch (`amd64`/`arm64`) publiée sur **GHCR**.
-* **Documentation complète bilingue (FR / EN) :** spécification **OpenAPI 3.1.0** (`128` chemins, `125` schémas), synthèse des 208 endpoints, guide utilisateur pas à pas et guide Docker / Portainer / Nginx Proxy Manager.
+* **Résilient et sécurisé :** backoff exponentiel automatique sur `HTTP 429` (et `5xx` idempotents), erreurs RFC 7807 formatées, journalisation d'audit JSON (`stderr`, zéro secret), middleware anti-DNS-rebinding compatible HTTP LAN, image Docker non-root `read_only` multi-arch (`amd64`/`arm64`) avec SBOM SPDX et attestation SLSA publiée sur **GHCR**.
+* **Documentation complète bilingue (FR / EN) :** spécification **OpenAPI 3.1.0** (`128` chemins, `125` schémas), synthèse des 208 endpoints, guide utilisateur pas à pas, guide Docker / Portainer / Nginx Proxy Manager et fiche Architecture & Sécurité DSI (1 page).
 
 ---
 
@@ -59,7 +59,7 @@ docker run -d \
   --name mcp-idhall \
   --restart unless-stopped \
   -p 127.0.0.1:8000:8000 \
-  -e IDHALL_ALLOWED_HOSTS="*" \
+  -e IDHALL_ALLOWED_HOSTS="*.idhall.com" \
   -e IDHALL_LANGUAGE="fr" \
   -e IDHALL_TIMEZONE="Europe/Paris" \
   ghcr.io/smilebob/mcpidhall:latest
@@ -106,6 +106,7 @@ Chaque client MCP distant se connecte en HTTPS avec son propre jeton :
 | **Présentation du projet** | [`README.fr.md`](README.fr.md) | [`README.md`](README.md) |
 | **Guide utilisateur (Débutant à Pro)** | [`docs/GUIDE_UTILISATEUR.md`](docs/GUIDE_UTILISATEUR.md) | [`docs/USER_GUIDE.md`](docs/USER_GUIDE.md) |
 | **Guide Docker, Portainer & NPM** | [`docs/GUIDE_DOCKER_PORTAINER.md`](docs/GUIDE_DOCKER_PORTAINER.md) | [`docs/DOCKER_PORTAINER_GUIDE.md`](docs/DOCKER_PORTAINER_GUIDE.md) |
+| **Fiche Architecture & Sécurité DSI** | [`docs/DSI_SECURITY_BRIEF.md`](docs/DSI_SECURITY_BRIEF.md) | [`docs/IT_SECURITY_BRIEF.md`](docs/IT_SECURITY_BRIEF.md) |
 | **Skill Agent (Antigravity)** | [`skills/idhall/SKILL.md`](skills/idhall/SKILL.md) | [`skills/idhall/SKILL.md`](skills/idhall/SKILL.md) |
 | **Installation en 1 prompt (Antigravity)** | [`docs/ANTIGRAVITY_SETUP_PROMPT.md`](docs/ANTIGRAVITY_SETUP_PROMPT.md#version-française--installation-en-1-prompt-pour-antigravity-distant-ou-local) | [`docs/ANTIGRAVITY_SETUP_PROMPT.md`](docs/ANTIGRAVITY_SETUP_PROMPT.md) |
 | **Spécification OpenAPI 3.1.0** | [`docs/openapi.json`](docs/openapi.json) | [`docs/openapi.json`](docs/openapi.json) |
