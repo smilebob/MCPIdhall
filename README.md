@@ -107,7 +107,7 @@ Each remote MCP client connects over HTTPS with its own user JWT:
 | **User Guide (Beginner to Pro)** | [`docs/USER_GUIDE.md`](docs/USER_GUIDE.md) | [`docs/GUIDE_UTILISATEUR.md`](docs/GUIDE_UTILISATEUR.md) |
 | **Docker, Portainer & NPM Guide** | [`docs/DOCKER_PORTAINER_GUIDE.md`](docs/DOCKER_PORTAINER_GUIDE.md) | [`docs/GUIDE_DOCKER_PORTAINER.md`](docs/GUIDE_DOCKER_PORTAINER.md) |
 | **Agent Skill (Antigravity)** | [`skills/idhall/SKILL.md`](skills/idhall/SKILL.md) | [`skills/idhall/SKILL.md`](skills/idhall/SKILL.md) |
-| **One-Prompt Setup (Antigravity)** | [`docs/ANTIGRAVITY_SETUP_PROMPT.md`](docs/ANTIGRAVITY_SETUP_PROMPT.md) | [`docs/ANTIGRAVITY_SETUP_PROMPT.md`](docs/ANTIGRAVITY_SETUP_PROMPT.md#version-française--installation-en-1-prompt-pour-antigravity) |
+| **One-Prompt Setup (Antigravity)** | [`docs/ANTIGRAVITY_SETUP_PROMPT.md`](docs/ANTIGRAVITY_SETUP_PROMPT.md) | [`docs/ANTIGRAVITY_SETUP_PROMPT.md`](docs/ANTIGRAVITY_SETUP_PROMPT.md#version-française--installation-en-1-prompt-pour-antigravity-distant-ou-local) |
 | **OpenAPI 3.1.0 Spec (208 endpoints)** | [`docs/openapi.json`](docs/openapi.json) | [`docs/openapi.json`](docs/openapi.json) |
 | **API Synthesis (208 endpoints)** | [`docs/IDHALL_API_SYNTHESE.md`](docs/IDHALL_API_SYNTHESE.md) | [`docs/IDHALL_API_SYNTHESE.md`](docs/IDHALL_API_SYNTHESE.md) |
 | **Changelog, Security & Contributing** | [`CHANGELOG.md`](CHANGELOG.md) · [`SECURITY.md`](SECURITY.md) · [`CONTRIBUTING.md`](CONTRIBUTING.md) | [`SECURITY.md`](SECURITY.md) · [`CONTRIBUTING.md`](CONTRIBUTING.md) |
@@ -147,7 +147,7 @@ mkdir -p ~/.gemini/config/skills
 cp -r skills/idhall ~/.gemini/config/skills/
 ```
 
-**One-Prompt Auto-Setup (Remote MCP + Skill — Linux, macOS & Windows):** share [`docs/ANTIGRAVITY_SETUP_PROMPT.md`](docs/ANTIGRAVITY_SETUP_PROMPT.md) with any Antigravity user so Antigravity automatically configures their remote `idhall` MCP entry and installs `skills/idhall/` in a single prompt (no hardcoded server URL or token).
+**One-Prompt Auto-Setup (Remote or Local MCP + Skill — Linux, macOS & Windows):** share [`docs/ANTIGRAVITY_SETUP_PROMPT.md`](docs/ANTIGRAVITY_SETUP_PROMPT.md) with any Antigravity user so Antigravity lets them choose between a remote HTTPS server or a local `stdio` installation, installs `skills/idhall/`, and guides local JWT setup without putting secrets in the prompt.
 
 ## Running Tests
 

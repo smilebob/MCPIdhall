@@ -107,7 +107,7 @@ Chaque client MCP distant se connecte en HTTPS avec son propre jeton :
 | **Guide utilisateur (Débutant à Pro)** | [`docs/GUIDE_UTILISATEUR.md`](docs/GUIDE_UTILISATEUR.md) | [`docs/USER_GUIDE.md`](docs/USER_GUIDE.md) |
 | **Guide Docker, Portainer & NPM** | [`docs/GUIDE_DOCKER_PORTAINER.md`](docs/GUIDE_DOCKER_PORTAINER.md) | [`docs/DOCKER_PORTAINER_GUIDE.md`](docs/DOCKER_PORTAINER_GUIDE.md) |
 | **Skill Agent (Antigravity)** | [`skills/idhall/SKILL.md`](skills/idhall/SKILL.md) | [`skills/idhall/SKILL.md`](skills/idhall/SKILL.md) |
-| **Installation en 1 prompt (Antigravity)** | [`docs/ANTIGRAVITY_SETUP_PROMPT.md`](docs/ANTIGRAVITY_SETUP_PROMPT.md#version-française--installation-en-1-prompt-pour-antigravity) | [`docs/ANTIGRAVITY_SETUP_PROMPT.md`](docs/ANTIGRAVITY_SETUP_PROMPT.md) |
+| **Installation en 1 prompt (Antigravity)** | [`docs/ANTIGRAVITY_SETUP_PROMPT.md`](docs/ANTIGRAVITY_SETUP_PROMPT.md#version-française--installation-en-1-prompt-pour-antigravity-distant-ou-local) | [`docs/ANTIGRAVITY_SETUP_PROMPT.md`](docs/ANTIGRAVITY_SETUP_PROMPT.md) |
 | **Spécification OpenAPI 3.1.0** | [`docs/openapi.json`](docs/openapi.json) | [`docs/openapi.json`](docs/openapi.json) |
 | **Synthèse API (208 endpoints)** | [`docs/IDHALL_API_SYNTHESE.md`](docs/IDHALL_API_SYNTHESE.md) | [`docs/IDHALL_API_SYNTHESE.md`](docs/IDHALL_API_SYNTHESE.md) |
 | **Changelog, Sécurité & Contribution** | [`CHANGELOG.md`](CHANGELOG.md) · [`SECURITY.md`](SECURITY.md) · [`CONTRIBUTING.md`](CONTRIBUTING.md) | [`CHANGELOG.md`](CHANGELOG.md) · [`SECURITY.md`](SECURITY.md) |
@@ -147,7 +147,7 @@ mkdir -p ~/.gemini/config/skills
 cp -r skills/idhall ~/.gemini/config/skills/
 ```
 
-**Installation automatique en 1 prompt (MCP distant + Skill — Linux, macOS & Windows) :** partagez [`docs/ANTIGRAVITY_SETUP_PROMPT.md`](docs/ANTIGRAVITY_SETUP_PROMPT.md#version-française--installation-en-1-prompt-pour-antigravity) avec n'importe quel utilisateur d'Antigravity pour qu'Antigravity configure automatiquement le serveur MCP distant `idhall` et installe `skills/idhall/` en un seul prompt (sans aucune URL de serveur ni jeton en dur).
+**Installation automatique en 1 prompt (MCP distant ou local + Skill — Linux, macOS & Windows) :** partagez [`docs/ANTIGRAVITY_SETUP_PROMPT.md`](docs/ANTIGRAVITY_SETUP_PROMPT.md#version-française--installation-en-1-prompt-pour-antigravity-distant-ou-local) avec n'importe quel utilisateur d'Antigravity pour qu'Antigravity lui propose le choix entre un serveur distant HTTPS ou une installation locale `stdio`, installe `skills/idhall/` et le guide pour saisir son jeton JWT localement sans jamais exposer de secret dans le prompt.
 
 ## Tests
 
