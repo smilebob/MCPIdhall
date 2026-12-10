@@ -110,8 +110,7 @@ def _is_host_allowed(hostname: str, configured_base_url: str | None) -> bool:
 
     if configured_base_url:
         cfg_host = (urlparse(configured_base_url).hostname or "").lower().rstrip(".")
-        if cfg_host and host == cfg_host:
-            return True
+        return bool(cfg_host and host == cfg_host)
 
     return host.endswith(DEFAULT_ALLOWED_SUFFIX) and len(host) > len(DEFAULT_ALLOWED_SUFFIX)
 
@@ -119,7 +118,8 @@ def _is_host_allowed(hostname: str, configured_base_url: str | None) -> bool:
 def _is_non_public_ip(ip_str: str) -> bool:
     ip = ipaddress.ip_address(ip_str)
     return bool(
-        ip.is_private
+        not ip.is_global
+        or ip.is_private
         or ip.is_loopback
         or ip.is_link_local
         or ip.is_multicast
@@ -180,6 +180,15 @@ def validate_base_url(url: str, configured_base_url: str | None = None) -> str:
         raise IDhallAuthError("L'URL de base IDhall ne doit pas contenir d'identifiants intégrés.")
     if parsed.path not in {"", "/"} or parsed.query or parsed.fragment:
         raise IDhallAuthError("L'URL de base IDhall ne doit contenir ni chemin, ni query, ni fragment.")
+    try:
+        port = parsed.port
+    except ValueError as exc:
+        raise IDhallAuthError(f"Port invalide dans l'URL de base IDhall ({cleaned!r}).") from exc
+    if port not in (None, 443) and not _env_flag("IDHALL_ALLOW_CUSTOM_PORTS", default=False):
+        raise IDhallAuthError(
+            f"Port HTTPS non standard interdit ({port}) par la protection anti-SSRF. "
+            "Définissez IDHALL_ALLOW_CUSTOM_PORTS=true uniquement si votre instance IDhall utilise un port dédié."
+        )
     if not _is_host_allowed(parsed.hostname, configured_base_url):
         raise IDhallAuthError(
             f"Hôte IDhall non autorisé ({parsed.hostname!r}). "
@@ -239,6 +248,19 @@ def resolve_credentials() -> IDhallCredentials:
     configured_base = os.environ.get("IDHALL_BASE_URL", "").strip() or None
     header_base = norm_headers.get("x-idhall-base-url", "").strip() or None
     iss_base = claims.get("iss") if isinstance(claims.get("iss"), str) else None
+
+    if (
+        header_base
+        and iss_base
+        and not _env_flag("IDHALL_ALLOW_BASE_URL_OVERRIDE", default=False)
+    ):
+        header_host = (urlparse(header_base.strip()).hostname or "").lower().rstrip(".")
+        iss_host = (urlparse(iss_base.strip()).hostname or "").lower().rstrip(".")
+        if iss_host and header_host != iss_host:
+            raise IDhallAuthError(
+                "L'en-tête X-IDhall-Base-Url ne correspond pas à l'émetteur (claim 'iss') du jeton JWT. "
+                "Définissez IDHALL_ALLOW_BASE_URL_OVERRIDE=true uniquement si un reverse proxy interne réécrit l'hôte."
+            )
 
     raw_base_url = header_base or configured_base or iss_base
     if not raw_base_url:

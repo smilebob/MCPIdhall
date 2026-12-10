@@ -15,13 +15,16 @@ import binascii
 import os
 import re
 from typing import Annotated, Any, Literal, cast
+from urllib.parse import urlparse
 
 from dotenv import load_dotenv
 from fastmcp import FastMCP
 from mcp.types import ToolAnnotations
 from pydantic import Field
+from starlette.middleware import Middleware
 from starlette.requests import Request
 from starlette.responses import JSONResponse
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from mcp_idhall import __version__
 from mcp_idhall.auth import resolve_credentials, set_active_transport
@@ -1420,8 +1423,87 @@ async def idhall_api_request(
 
 
 # ---------------------------------------------------------------------------
-# HTTP Healthcheck (Docker / Reverse Proxy / Kubernetes)
+# HTTP Healthcheck & LAN-Friendly Security Middleware (Docker / LAN / Proxy)
 # ---------------------------------------------------------------------------
+
+
+def get_max_http_body_bytes() -> int:
+    """Retourne la taille maximale d'une requête HTTP entrante (anti-DoS OOM, compatible upload 25 MiB Base64)."""
+    raw = os.environ.get("MCP_MAX_HTTP_BODY_BYTES", "").strip()
+    if raw.isdigit() and int(raw) > 0:
+        return int(raw)
+    return ((get_max_upload_bytes() + 2) // 3) * 4 + 2 * 1024 * 1024
+
+
+def is_origin_allowed(origin: str, host_header: str) -> bool:
+    """Vérifie l'en-tête Origin (navigateurs uniquement) contre le DNS rebinding, sans bloquer les clients LAN."""
+    parsed_origin = urlparse(origin.strip())
+    if parsed_origin.scheme not in {"http", "https"} or not parsed_origin.netloc:
+        return False
+
+    origin_netloc = parsed_origin.netloc.lower()
+    origin_host = (parsed_origin.hostname or "").lower()
+    req_host = host_header.strip().lower()
+    req_hostname = req_host.split(":", 1)[0] if not req_host.startswith("[") else req_host
+
+    if origin_netloc == req_host or (origin_host and origin_host == req_hostname):
+        return True
+
+    allowed_env = os.environ.get("MCP_ALLOWED_ORIGINS", "").strip()
+    if allowed_env:
+        allowed = [o.strip().lower().rstrip("/") for o in allowed_env.split(",") if o.strip()]
+        norm_origin = origin.strip().lower().rstrip("/")
+        if "*" in allowed or norm_origin in allowed:
+            return True
+
+    return False
+
+
+class _PayloadTooLargeError(Exception):
+    """Signal interne lorsqu'un corps HTTP en streaming dépasse la limite autorisée."""
+
+
+class LANFriendlySecurityMiddleware:
+    """Protège le transport HTTP contre le DNS rebinding navigateur et les payloads OOM, tout en restant 100 % compatible HTTP LAN."""
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+
+        headers = {k.decode("latin1").lower(): v.decode("latin1") for k, v in scope.get("headers", [])}
+        origin = headers.get("origin")
+        if origin and not is_origin_allowed(origin, headers.get("host", "")):
+            resp = JSONResponse({"error": "Forbidden origin (DNS rebinding protection)."}, status_code=403)
+            await resp(scope, receive, send)
+            return
+
+        max_bytes = get_max_http_body_bytes()
+        content_length = headers.get("content-length", "").strip()
+        if content_length.isdigit() and int(content_length) > max_bytes:
+            resp = JSONResponse({"error": "Payload Too Large"}, status_code=413)
+            await resp(scope, receive, send)
+            return
+
+        received = 0
+
+        async def limited_receive() -> Message:
+            nonlocal received
+            message = await receive()
+            if message["type"] == "http.request":
+                received += len(message.get("body", b""))
+                if received > max_bytes:
+                    raise _PayloadTooLargeError()
+            return message
+
+        try:
+            await self.app(scope, limited_receive, send)
+        except _PayloadTooLargeError:
+            resp = JSONResponse({"error": "Payload Too Large"}, status_code=413)
+            await resp(scope, receive, send)
 
 
 @mcp.custom_route("/health", methods=["GET"])
@@ -1469,7 +1551,12 @@ def main() -> None:
     if args.transport == "stdio":
         mcp.run(transport="stdio")
     else:
-        mcp.run(transport=args.transport, host=args.host, port=args.port)
+        mcp.run(
+            transport=args.transport,
+            host=args.host,
+            port=args.port,
+            middleware=[Middleware(LANFriendlySecurityMiddleware)],
+        )
 
 
 if __name__ == "__main__":

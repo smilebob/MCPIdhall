@@ -12,7 +12,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -34,11 +34,13 @@ def load_env(path: Path) -> dict[str, str]:
 
 
 def fetch_json(url: str, headers: dict[str, str], max_retries: int = 6) -> object:
+    if not url.startswith("https://"):
+        raise ValueError(f"Refusing non-HTTPS URL: {url!r}")
     delay = 3.0
     for attempt in range(1, max_retries + 1):
-        req = urllib.request.Request(url, headers=headers)
+        req = urllib.request.Request(url, headers=headers)  # noqa: S310
         try:
-            with urllib.request.urlopen(req, timeout=20) as resp:
+            with urllib.request.urlopen(req, timeout=20) as resp:  # noqa: S310
                 return json.loads(resp.read().decode("utf-8"))
         except urllib.error.HTTPError as e:
             if e.code == 429:
@@ -91,8 +93,8 @@ def main() -> None:
             prev = json.loads(OUT_PATH.read_text(encoding="utf-8"))
             existing_details = prev.get("endpoint_details", {})
             print(f"Resuming with {len(existing_details)} cached endpoints.", flush=True)
-        except Exception:
-            pass
+        except (OSError, json.JSONDecodeError) as exc:
+            print(f"Warning: could not resume from {OUT_PATH}: {exc}", file=sys.stderr, flush=True)
 
     print("Fetching /api/v1/about ...", flush=True)
     about = fetch_json(f"{base_url}/api/v1/about", headers)
@@ -124,7 +126,7 @@ def main() -> None:
             save_json(
                 OUT_PATH,
                 {
-                    "exported_at": datetime.now(timezone.utc).isoformat(),
+                    "exported_at": datetime.now(UTC).isoformat(),
                     "base_url": base_url,
                     "about": about,
                     "endpoints_count": total,
@@ -137,7 +139,7 @@ def main() -> None:
     save_json(
         OUT_PATH,
         {
-            "exported_at": datetime.now(timezone.utc).isoformat(),
+            "exported_at": datetime.now(UTC).isoformat(),
             "base_url": base_url,
             "about": about,
             "endpoints_count": total,

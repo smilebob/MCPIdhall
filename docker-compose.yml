@@ -30,7 +30,7 @@ services:
       IDHALL_LANGUAGE: "${IDHALL_LANGUAGE:-fr}"
       IDHALL_TIMEZONE: "${IDHALL_TIMEZONE:-Europe/Paris}"
 
-    # Durcissement conteneur
+    # Durcissement conteneur & limites ressources (anti-DoS OOM)
     read_only: true
     tmpfs:
       - /tmp
@@ -38,6 +38,9 @@ services:
       - no-new-privileges:true
     cap_drop:
       - ALL
+    mem_limit: 512m
+    cpus: 1.0
+    pids_limit: 128
 
     # Exemple pour connecter directement MCPIdhall au réseau Docker de Nginx Proxy Manager (NPM) :
     # networks:

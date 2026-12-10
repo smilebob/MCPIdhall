@@ -12,7 +12,7 @@
   "packages": [
     {
       "registryType": "oci",
-      "identifier": "ghcr.io/smilebob/mcpidhall:latest",
+      "identifier": "ghcr.io/smilebob/mcpidhall:0.3.0",
       "transport": {
         "type": "streamable-http",
         "url": "http://127.0.0.1:8000/mcp"
