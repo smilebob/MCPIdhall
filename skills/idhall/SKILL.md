@@ -39,6 +39,7 @@ Generic, hardened, token- and API-efficient playbook for any **IDhall** instance
   4. **Plan & mandatory fields:** Check `idhall_get_idea_input_availability(plan_id=...)` once; only fetch catalogs for required or requested fields.
   5. **External contacts (no IDhall account):** Verify via `UserFilter.name`; if absent, document explicitly in `description`.
   6. **Anti-duplication:** Only run a `keywords` duplicate check when explicitly requested by the user (saves 1 call by default).
+* **Action Extraction on Contributions:** When adding a contribution from meeting notes, emails, or audio/transcripts, extract concrete actions (own actions vs third-party follow-ups), check existing tasks in 1 call to avoid duplicates and spot progress updates, publish the contribution, and propose task creations/updates for confirmation (see `W6`).
 
 ---
 

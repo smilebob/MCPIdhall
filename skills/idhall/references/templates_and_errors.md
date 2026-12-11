@@ -57,3 +57,16 @@ Never loop on `4xx` errors. Match the HTTP status / `issue_code` below and apply
 * **Expected vs Observed:** Compare initial `benefits` against actual field results after rollout.
 * **Audit sentiment (`audits.sentiment`):** `VERY_POSITIVE` | `POSITIVE` | `MIXED` | `NEGATIVE` | `VERY_NEGATIVE`.
 * **Sustainability / Next steps:** Standardize, replicate to other sites, or close (`CLOSED_WITH_SUCCESS` / `CLOSED_WITHOUT_SUCCESS`).
+
+### E. Post-Contribution Action Proposal (W6)
+```markdown
+#### Proposed Action-Plan Tasks (confirm to create)
+| Type | Suggested Title | Owner | Target Date | Notes / External Contact |
+| :--- | :--- | :--- | :--- | :--- |
+| Own action | ... | Current user | YYYY-MM-DD / — | ... |
+| Third-party follow-up | Follow up with [Name] on ... | Current user | YYYY-MM-DD / — | External contact: [Name (Scope)] |
+
+#### Existing Tasks to Update (if any)
+| Task ID | Current Progress | Suggested Progress | Reason from Contribution |
+| :--- | :---: | :---: | :--- |
+```
