@@ -36,8 +36,8 @@ jobs:
       - name: Dependency CVE audit (pip-audit)
         run: uv run pip-audit --skip-editable
 
-      - name: Unit & security tests (pytest)
-        run: uv run pytest -v
+      - name: Unit & security tests (pytest + coverage >= 95%)
+        run: uv run pytest -v --cov=mcp_idhall --cov-report=term-missing --cov-fail-under=95
 
   docker:
     needs: quality-and-security
