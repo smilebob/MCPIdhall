@@ -22,6 +22,7 @@
 * **100% Coverage of All 208 IDhall v1 Endpoints:** 33 curated, strongly-typed tools (initiatives, drafts, workflow transitions, action plans, contributions, memos, tags, opportunity analysis, users, 23 reference catalogs) + a universal `idhall_api_request` escape-hatch tool backed by a zero-latency local endpoint catalog.
 * **Dual Transport:** `stdio` (local desktop clients: Antigravity, Claude Desktop, Cursor, VS Code) and `streamable-http` / `sse` (shared multi-user team server).
 * **Resilient & Hardened:** Automatic exponential backoff on `HTTP 429` (and idempotent `5xx`), structured RFC 7807 `application/problem+json` error formatting, JSON audit logging (`stderr`, zero secrets), LAN-friendly anti-DNS-rebinding middleware, non-root `read_only` multi-arch (`amd64`/`arm64`) Docker image with SPDX SBOM & SLSA provenance published to **GHCR**.
+* **Hardened Agent Skill & Operational Guardrails:** Canonical token-optimized [`idhall` skill](skills/idhall/SKILL.md) with guided initiative creation, automatic action extraction & task deduplication on contributions (`W6`), and targeted spelling confirmation for unverified proper nouns and uncertain/dictated words across all free-text writes.
 * **Complete Bilingual Documentation (EN / FR):** Embedded **OpenAPI 3.1.0** specification (`128` paths, `125` schemas), complete 208-endpoint synthesis, step-by-step user guide, Docker / Portainer / Nginx Proxy Manager guide, and 1-page IT / DSI Security Brief.
 
 ---

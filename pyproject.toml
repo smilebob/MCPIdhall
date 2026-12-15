@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "mcp-idhall"
-version = "0.3.0"
+version = "0.4.0"
 description = "FastMCP read/write Model Context Protocol (MCP) server for the IDhall REST API v1 (Humanperf Software) with per-user JWT RBAC, OpenAPI 3.1.0, and multi-arch Docker."
 readme = "README.md"
 license = "Apache-2.0"

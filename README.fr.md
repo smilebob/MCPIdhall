@@ -22,6 +22,7 @@
 * **100 % des 208 endpoints IDhall v1 couverts :** 33 outils métier typés (initiatives, brouillons, workflow, plans d'action, contributions, mémo, tags, analyse d'opportunité, utilisateurs, 23 référentiels) + un outil universel `idhall_api_request` couplé à un catalogue local instantané (0 requête réseau).
 * **Double transport :** `stdio` (local : Antigravity, Claude Desktop, Cursor, VS Code) et `streamable-http` / `sse` (serveur d'équipe multi-utilisateurs).
 * **Résilient et sécurisé :** backoff exponentiel automatique sur `HTTP 429` (et `5xx` idempotents), erreurs RFC 7807 formatées, journalisation d'audit JSON (`stderr`, zéro secret), middleware anti-DNS-rebinding compatible HTTP LAN, image Docker non-root `read_only` multi-arch (`amd64`/`arm64`) avec SBOM SPDX et attestation SLSA publiée sur **GHCR**.
+* **Skill Agent durcie & garde-fous métier :** [skill canonique `idhall`](skills/idhall/SKILL.md) optimisée en tokens avec création guidée, extraction automatique d'actions et déduplication des tâches sur les contributions (`W6`), et confirmation orthographique ciblée des noms propres et mots incertains/dictés avant toute écriture en texte libre.
 * **Documentation complète bilingue (FR / EN) :** spécification **OpenAPI 3.1.0** (`128` chemins, `125` schémas), synthèse des 208 endpoints, guide utilisateur pas à pas, guide Docker / Portainer / Nginx Proxy Manager et fiche Architecture & Sécurité DSI (1 page).
 
 ---

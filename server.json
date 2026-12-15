@@ -3,7 +3,7 @@
   "name": "io.github.smilebob/mcp-idhall",
   "title": "MCPIdhall — IDhall REST API v1 MCP Server",
   "description": "FastMCP read/write MCP server for IDhall REST API v1 — per-user JWT RBAC & 208 endpoints.",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "repository": {
     "url": "https://github.com/smilebob/MCPIdhall",
     "source": "github"
@@ -12,7 +12,7 @@
   "packages": [
     {
       "registryType": "oci",
-      "identifier": "ghcr.io/smilebob/mcpidhall:0.3.0",
+      "identifier": "ghcr.io/smilebob/mcpidhall:0.4.0",
       "transport": {
         "type": "streamable-http",
         "url": "http://127.0.0.1:8000/mcp"

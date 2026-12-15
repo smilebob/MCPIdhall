@@ -9,7 +9,7 @@ labels: bug
 A clear and concise description of the bug.
 
 ## Environment
-- **MCPIdhall version / Docker tag:** (e.g. `0.3.0`, `latest`)
+- **MCPIdhall version / Docker tag:** (e.g. `0.4.0`, `latest`)
 - **Transport:** `stdio` | `streamable-http` | `sse`
 - **MCP Client:** (e.g. Antigravity, Claude Desktop, Cursor, VS Code)
 - **IDhall API version:** (from `idhall_about`)

@@ -5,14 +5,21 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Se
 
 ## [Unreleased]
 
+## [0.4.0] — 2026-12-15
+
 ### Added
-- Binary file attachment uploads (`multipart/form-data`, RFC 7578) via `IDhallClient.upload_file` and the new `idhall_upload_resource` MCP tool (34 tools total) covering all 6 `POST .../resources` endpoints (`idea`, `opportunity-analysis`, `action-plan-task`, `plan`, `event`, `risk`).
-- Configurable upload size cap (`IDHALL_MAX_UPLOAD_BYTES`, default 25 MiB) and filename path-traversal sanitization.
-- MCP Registry manifest (`server.json`), AI discovery manifest (`llms.txt`), `CONTRIBUTING.md`, `CHANGELOG.md`, and GitHub issue templates.
-- Workspace hygiene rule (`.agents/rules/mcpidhall-hygiene.md`) and updated `idhall` agent skill cheatsheet.
+- **Targeted Spelling Confirmation Guardrail:** Both the `idhall` agent skill (`skills/idhall/SKILL.md`, `references/workflows.md`) and the MCP server (`FastMCP(instructions=...)` + primary write tool docstrings) now prompt users to confirm unverified proper nouns (company, person, product, brand, site, acronym) and uncertain/dictated words before any free-text write, backed by anti-regression tests.
+- **Automatic Action Extraction on Contributions (`W6`):** When adding contributions from meeting notes, emails, or transcripts, the `idhall` skill extracts concrete actions, checks existing tasks in 1 call to avoid duplicates, and proposes task creations/updates for confirmation.
+- **TDQS v1.2 Tier A Tool & Parameter Schemas:** Enriched all 34 MCP tool descriptions in structured English and documented 100% (100/100) of parameters with Pydantic `Field(...)` metadata and anti-regression guard (`test_all_tools_meet_tdqs_schema_standards`).
+- **Binary File Attachment Uploads:** Added `IDhallClient.upload_file` (`multipart/form-data`, RFC 7578) and the `idhall_upload_resource` MCP tool (34 tools total) covering all 6 `POST .../resources` endpoints (`idea`, `opportunity-analysis`, `action-plan-task`, `plan`, `event`, `risk`), with configurable `IDHALL_MAX_UPLOAD_BYTES` (25 MiB default) and filename path-traversal sanitization.
+- **One-Prompt Antigravity Setup & Enterprise Briefs:** Added cross-platform `docs/ANTIGRAVITY_SETUP_PROMPT.md` (remote `streamable-http` + local `stdio`, optional JWT), bilingual `docs/IT_SECURITY_BRIEF.md` / `docs/DSI_SECURITY_BRIEF.md`, `server.json`, `llms.txt`, `glama.json`, `CONTRIBUTING.md`, and `.agents/rules/mcpidhall-hygiene.md`.
+
+### Security
+- **Cyber Hardening:** Blocked CGNAT (`100.64.0.0/10`) and non-standard HTTPS ports by default (`IDHALL_ALLOW_CUSTOM_PORTS` opt-in), locked host allowlist to `IDHALL_BASE_URL` when configured, enforced `X-IDhall-Base-Url` / JWT `iss` coherence (`IDHALL_ALLOW_BASE_URL_OVERRIDE` opt-in), disabled retries on non-idempotent `POST` timeouts, bounded incoming HTTP bodies & upstream responses, added LAN-friendly anti-DNS-rebinding `Origin` middleware, and enabled structured JSON audit logging (`stderr`, zero tokens/payloads).
+- **Supply Chain & Container Patching:** SHA-pinned GitHub Actions (including `astral-sh/setup-uv` v10.4.2), SPDX SBOM generation, and Debian Bookworm `util-linux` patch (`CVE-2026-53613`).
 
 ### Changed
-- Upgraded `fastmcp` to `4.2.7`, `httpx` to `0.29.0`, and all GitHub Actions to latest major versions (eliminating Node.js 20 deprecation warnings).
+- Upgraded `fastmcp` to `4.2.7`, `httpx` to `0.29.0`, and enforced full FR/EN parity across all user-facing documentation.
 - Grouped Dependabot `github-actions` updates and generalized Docker runtime system `pip`/`setuptools` cleanup to `/usr/local/lib/python*/site-packages/`.
 
 ## [0.3.0] — 2026-12-08
