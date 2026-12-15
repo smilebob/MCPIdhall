@@ -2,6 +2,8 @@
 
 > **Token-saving index** — read only the line range for your active workflow:
 > 1. Guided Initiative Creation (W1) | 2. Portfolio Cockpit & Reporting (W2) | 3. Instruction & Opportunity Analysis (W3) | 4. Stage Transitions (W4) | 5. Action Plan & Progress (W5) | 6. Collaboration & Resources (W6) | 7. Audits & Closure (W7) | 8. Universal 208-Endpoint Access (W8).
+>
+> **Cross-workflow Spelling Guardrail (all free-text writes):** Before creating/updating an initiative, posting a contribution, memo, action-plan task, progress/transition comment, or audit, cross-check proper nouns against loaded IDhall users/catalogs first. If any proper noun (company, person, product, brand, site, acronym) or uncertain/dictated word remains unverified and was not already confirmed in the session, ask for a brief targeted spelling confirmation (suggesting a correction when suspect) before calling the write tool. In W1, group this check into the single guided-creation prompt; for all other writes, present a short focused confirmation block.
 
 ---
 
@@ -20,6 +22,7 @@
    * **Approver** (`submission_options.approver` — current user or named colleague).
    * **Planned dates** (`implementation_timerange`: `start`, `end` in `YYYY-MM-DD`).
    * **Plan & required fields** (+ optional `category` / `sponsor` / `implementation_coordinator` / `confidential: true` for sensitive HR, legal, financial, or strategic topics / initial tasks).
+   * **Spelling check (if needed):** List any unverified proper nouns (company, person, product, brand, acronym) or uncertain/dictated words to confirm in this same prompt.
    * **Anti-duplication (on demand only):** Only run `idhall_list_ideas(filter={"keywords": "...", "archived": false}, page_size=5, props=["id", "title", "current_stage"])` if the user asks to check for duplicates first.
 4. **Execute in 1 single write call (no redundant post-create `PATCH`/`GET`):**
    * **Publish (`idhall_create_idea`)** when user chose publish OR approver is the **current user** (and draft was not requested). Pass `title` (<= 150), `plan`, `context`, `description`, and `extra_fields` (`benefits`, required scope fields, `category`, roles, `implementation_timerange`, `submission_options: {"approver": <uid>}`).

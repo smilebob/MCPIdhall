@@ -34,6 +34,9 @@ def test_skill_frontmatter_and_token_budget() -> None:
         f"SKILL.md dépasse le budget tokens ({size_bytes} octets > 6000 octets). "
         "Déplacez les détails dans `references/`."
     )
+    assert "spelling confirmation" in content.lower(), (
+        "SKILL.md doit inclure le garde-fou de confirmation orthographique."
+    )
 
 
 def test_skill_markdown_links_resolve() -> None:

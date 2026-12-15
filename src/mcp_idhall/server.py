@@ -76,7 +76,11 @@ mcp = FastMCP(
         "(2) Filter server-side with `archived: false` and `page_size: 100`, and prefer `idhall_count_ideas` for counts. "
         "(3) Cache `idhall_whoami`, plans, and reference catalogs within a session. "
         "(4) Prefer dedicated tools; use `idhall_search_endpoints` + `idhall_get_endpoint_spec` before `idhall_api_request` "
-        "only for specialized endpoints not covered by a dedicated tool."
+        "only for specialized endpoints not covered by a dedicated tool. "
+        "(5) Before any free-text write (creating/updating an initiative, posting a contribution, memo, task, "
+        "progress/transition comment, or audit), if the text contains proper nouns (company, person, product, brand, "
+        "site, acronym) or uncertain/dictated words not already verified via IDhall users/catalogs or confirmed in "
+        "the session, ask the user for a brief targeted spelling confirmation before calling the write tool."
     ),
 )
 
@@ -460,8 +464,9 @@ async def idhall_create_idea(
 
     Use when the user explicitly wants to submit an initiative now and all mandatory plan fields (verified via
     `idhall_get_idea_input_availability`) are ready. Prefer `idhall_create_idea_draft` for exploratory or
-    incomplete ideas. Mutates IDhall data, triggers workflow notifications, respects caller RBAC, and is blocked
-    (HTTP 403) when `IDHALL_READ_ONLY=true`. Returns `{id, title, ...}` (HTTP 201).
+    incomplete ideas. Confirm spelling of unverified proper nouns or uncertain words before calling. Mutates
+    IDhall data, triggers workflow notifications, respects caller RBAC, and is blocked (HTTP 403) when
+    `IDHALL_READ_ONLY=true`. Returns `{id, title, ...}` (HTTP 201).
     """
     payload: dict[str, Any] = {"title": title, "plan": plan}
     if description is not None:
@@ -496,8 +501,9 @@ async def idhall_create_idea_draft(
 
     Use by default when preparing an initiative for review before entering the approval workflow, or when
     required publication fields are not yet available. Prefer `idhall_create_idea` to publish immediately,
-    and call `idhall_publish_idea_draft` once ready. Mutates IDhall without triggering workflow notifications;
-    blocked (HTTP 403) when `IDHALL_READ_ONLY=true`. Returns `{id, title}` (HTTP 201).
+    and call `idhall_publish_idea_draft` once ready. Confirm spelling of unverified proper nouns or uncertain
+    words before calling. Mutates IDhall without triggering workflow notifications; blocked (HTTP 403) when
+    `IDHALL_READ_ONLY=true`. Returns `{id, title}` (HTTP 201).
     """
     payload: dict[str, Any] = {"title": title}
     if plan is not None:
@@ -559,7 +565,8 @@ async def idhall_update_idea(
 
     Use for editing metadata, scope, or text fields on a draft or active initiative. Prefer dedicated tools
     for workflow stages (`idhall_transition_idea_stage`), memos (`idhall_set_idea_memo`), tags (`idhall_manage_idea_tags`),
-    or progress (`idhall_update_idea_implementation_progress`). Blocked when `IDHALL_READ_ONLY=true`; returns `{status: 204, ok: true}`.
+    or progress (`idhall_update_idea_implementation_progress`). Confirm spelling of unverified proper nouns or
+    uncertain words before updating text. Blocked when `IDHALL_READ_ONLY=true`; returns `{status: 204, ok: true}`.
     """
     return cast(
         dict[str, Any], await _get_client().request("PATCH", f"/api/v1/ideas/{idea_id}", json_body=fields)
@@ -980,7 +987,8 @@ async def idhall_add_idea_contribution(
     """Post a new contribution (comment) on an initiative (`POST /api/v1/ideas/{id}/contributions`).
 
     Use for shared team discussion visible to initiative participants. Prefer `idhall_set_idea_memo` for
-    personal notes. Mutates IDhall and may notify subscribers; blocked when `IDHALL_READ_ONLY=true`.
+    personal notes. Confirm spelling of unverified proper nouns or uncertain words before posting. Mutates
+    IDhall and may notify subscribers; blocked when `IDHALL_READ_ONLY=true`.
     """
     body: dict[str, Any] = {"text": text}
     if sentiment is not None:

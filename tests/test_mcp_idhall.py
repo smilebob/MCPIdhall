@@ -535,3 +535,9 @@ async def test_concurrent_multi_user_isolation_and_audit_log_redacts_tokens(
     joined = "\n".join(captured)
     assert tok_a not in joined
     assert tok_b not in joined
+
+
+def test_mcp_instructions_include_spelling_guardrail() -> None:
+    instructions = (mcp.instructions or "").lower()
+    assert "spelling confirmation" in instructions
+    assert "proper nouns" in instructions
