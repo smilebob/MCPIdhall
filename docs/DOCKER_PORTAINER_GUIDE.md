@@ -24,7 +24,7 @@ This step-by-step guide shows how to deploy **MCPIdhall** on your own server wit
 docker run -d \
   --name mcp-idhall \
   --restart unless-stopped \
-  -p 8000:8000 \
+  -p 127.0.0.1:8000:8000 \
   -e IDHALL_ALLOWED_HOSTS="*.idhall.com" \
   -e IDHALL_LANGUAGE="en" \
   -e IDHALL_TIMEZONE="UTC" \
@@ -45,7 +45,7 @@ docker compose --env-file .env.docker up -d --build
 ```bash
 curl http://127.0.0.1:8000/health
 # Expected output:
-# {"status":"ok","service":"mcp-idhall","version":"0.1.0"}
+# {"status":"ok","service":"mcp-idhall","version":"0.4.0"}
 ```
 
 ---
@@ -62,7 +62,8 @@ curl http://127.0.0.1:8000/health
 2. Keep **Build method** on **`Web editor`**.
 3. Paste **one of the two configurations** below:
 
-#### Option 1 — Simple (Exposes Port `8000`)
+#### Option 1 — Localhost Binding (Local Testing or Host-Installed Reverse Proxy)
+*(Binds strictly to `127.0.0.1:8000` on the host. If Nginx Proxy Manager runs in Docker on the same host, use **Option 2** below instead — a containerized proxy cannot reach host `127.0.0.1`. If NPM runs on another LAN host, bind `"<SERVER_LAN_IP>:8000:8000"` or `"8000:8000"` behind a firewall.)*
 
 ```yaml
 services:
@@ -71,7 +72,7 @@ services:
     container_name: mcp-idhall
     restart: unless-stopped
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     environment:
       MCP_TRANSPORT: "streamable-http"
       IDHALL_ALLOWED_HOSTS: "*.idhall.com"
@@ -136,7 +137,7 @@ networks:
 2. **`Details` tab:**
    * **Domain Names:** `mcp-idhall.your-domain.com`
    * **Scheme:** `http`
-   * **Forward Hostname / IP:** server IP (Option 1) or `mcp-idhall` (Option 2)
+   * **Forward Hostname / IP:** `mcp-idhall` (Option 2 — recommended for containerized NPM on the same host), or the server LAN IP if you bound `<SERVER_LAN_IP>:8000:8000` / `8000:8000` for a separate-host NPM (`127.0.0.1:8000:8000` is only reachable from host-installed proxies, not from inside an NPM container)
    * **Forward Port:** `8000`
    * Enable **`Block Common Exploits`** and **`Websockets Support`**.
 3. **`SSL` tab:** enable Let's Encrypt SSL + **`Force SSL`** + **`HTTP/2 Support`**.
@@ -147,7 +148,7 @@ networks:
    proxy_read_timeout 3600s;
    proxy_send_timeout 3600s;
    ```
-5. Click **`Save`**, then open `https://mcp-idhall.your-domain.com/health` in your browser — you should see `{"status":"ok","service":"mcp-idhall","version":"0.1.0"}`.
+5. Click **`Save`**, then open `https://mcp-idhall.your-domain.com/health` in your browser — you should see `{"status":"ok","service":"mcp-idhall","version":"0.4.0"}`.
 
 ---
 
@@ -172,8 +173,8 @@ networks:
 
 | Problem | Likely Cause | Solution |
 | :--- | :--- | :--- |
-| **`502 Bad Gateway` in NPM** | NPM cannot reach the container | Option 2: ensure `mcp-idhall` and NPM share the same Docker network. Option 1: verify port `8000` is reachable. |
+| **`502 Bad Gateway` in NPM** | NPM cannot reach the container | Option 2: ensure `mcp-idhall` and NPM share the same Docker network. Option 1: `127.0.0.1:8000:8000` is unreachable from a containerized NPM on the same host (switch to Option 2); for a separate-host LAN NPM using `<SERVER_LAN_IP>:8000:8000` or `8000:8000`, verify the firewall allows port `8000`. |
 | **Container stuck on `unhealthy`** | Startup error | Click **Logs** on `mcp-idhall` in Portainer to see the exact message. |
-| **`unauthorized` pulling GHCR image** | GitHub package is private | Set the package visibility to **Public** in GitHub (*Packages > mcp-idhall > Package settings*). |
+| **`unauthorized` pulling GHCR image** | GitHub package is private | Set the package visibility to **Public** in GitHub (*Packages > mcpidhall > Package settings*). |
 | **AI says no JWT token provided** | Missing `Authorization` header | Verify `"headers": { "Authorization": "Bearer <token>" }` in your MCP client config. |
 | **`404` on MCP connection** | Wrong endpoint path | Ensure the URL ends with **`/mcp`** (when `MCP_TRANSPORT=streamable-http`). |

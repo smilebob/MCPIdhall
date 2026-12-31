@@ -8,7 +8,7 @@
 - Container Image (multi-arch linux/amd64, linux/arm64): ghcr.io/smilebob/mcpidhall:latest
 - Transports: stdio (local desktop MCP clients) and streamable-http / sse (multi-user HTTP server)
 - Authentication: Strict per-user IDhall JWT (RBAC enforced by IDhall; zero shared credentials)
-- Coverage: 34 curated MCP tools + universal escape hatch covering 100% of all 208 IDhall REST API v1 endpoints, including RFC 7578 multipart/form-data binary uploads
+- Coverage: 33 curated MCP tools + universal escape hatch (34 tools total) covering 100% of all 208 IDhall REST API v1 endpoints, including RFC 7578 multipart/form-data binary uploads
 
 ## Key Documentation
 - [README (English)](https://github.com/smilebob/MCPIdhall/blob/main/README.md)
@@ -17,9 +17,14 @@
 - [Guide Utilisateur — Débutant à Professionnel (FR)](https://github.com/smilebob/MCPIdhall/blob/main/docs/GUIDE_UTILISATEUR.md)
 - [Docker, Portainer & Nginx Proxy Manager Guide (EN)](https://github.com/smilebob/MCPIdhall/blob/main/docs/DOCKER_PORTAINER_GUIDE.md)
 - [Guide Docker, Portainer & NPM (FR)](https://github.com/smilebob/MCPIdhall/blob/main/docs/GUIDE_DOCKER_PORTAINER.md)
+- [IT Architecture & Security Brief (EN)](https://github.com/smilebob/MCPIdhall/blob/main/docs/IT_SECURITY_BRIEF.md)
+- [Fiche Architecture & Sécurité DSI (FR)](https://github.com/smilebob/MCPIdhall/blob/main/docs/DSI_SECURITY_BRIEF.md)
+- [One-Prompt Antigravity Setup (EN / FR)](https://github.com/smilebob/MCPIdhall/blob/main/docs/ANTIGRAVITY_SETUP_PROMPT.md)
 - [OpenAPI 3.1.0 Specification (128 paths, 208 operations, 125 schemas)](https://github.com/smilebob/MCPIdhall/blob/main/docs/openapi.json)
 - [IDhall REST API v1 Synthesis (208 endpoints)](https://github.com/smilebob/MCPIdhall/blob/main/docs/IDHALL_API_SYNTHESE.md)
 - [Antigravity Agent Skill](https://github.com/smilebob/MCPIdhall/blob/main/skills/idhall/SKILL.md)
+- [Architecture Contracts (EGM Blueprint)](https://github.com/smilebob/MCPIdhall/blob/main/EGM.md)
+- [MCP Registry Manifest](https://github.com/smilebob/MCPIdhall/blob/main/server.json)
 - [Security Policy](https://github.com/smilebob/MCPIdhall/blob/main/SECURITY.md)
 
 ## Compatible MCP Clients

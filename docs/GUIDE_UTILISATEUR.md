@@ -181,6 +181,14 @@ Transitions de workflow supportées :
 
 ---
 
+### Pièces jointes binaires & Garde-fous d'écriture (`v0.4.0`)
+
+* **Pièces jointes binaires (`idhall_upload_resource`) :** téléverse des fichiers en `multipart/form-data` (RFC 7578, jusqu'à `25 Mio` par défaut, configurable via `IDHALL_MAX_UPLOAD_BYTES`) sur 6 cibles : `idea` (`field` obligatoire : `context`, `description` ou `benefits`), `opportunity-analysis`, `action-plan-task` (`task_id` obligatoire), `plan`, `event` et `risk`.
+* **Confirmation orthographique ciblée :** avant toute écriture en texte libre (initiative, contribution, mémo, tâche, commentaire de progrès/transition, audit), les instructions serveur et la skill `idhall` demandent une brève confirmation uniquement sur les noms propres non vérifiés (entreprise, personne, produit, site, acronyme) ou mots incertains/dictés.
+* **Extraction automatique d'actions sur les contributions (`W6`) :** avec la skill `idhall`, l'ajout d'une contribution issue d'un compte-rendu, e-mail ou transcription extrait les actions concrètes, vérifie les tâches existantes en 1 appel pour éviter les doublons et propose les créations/mises à jour pour confirmation.
+
+---
+
 ## 4. Niveau Avancé — Exploiter 100 % des 208 endpoints IDhall
 
 `MCPIdhall` expose **33 outils dédiés** couvrant les usages courants, **plus un mécanisme universel** permettant d'accéder à l'intégralité des **208 endpoints** de l'API IDhall v1 sans surcharger le contexte de l'IA.
@@ -236,56 +244,17 @@ sequenceDiagram
     IDhall-->>Bob: Action journalisée au nom de Bob
 ```
 
-### Déploiement Docker (portable sur toute infrastructure & Nginx Proxy Manager)
+### Docker, Portainer & Nginx Proxy Manager
 
-Le dépôt inclut un [`Dockerfile`](../Dockerfile) multi-stage durci (utilisateur non-root `mcpuser`, système de fichiers en lecture seule, `HEALTHCHECK` intégré sur `/health`), un [`docker-compose.yml`](../docker-compose.yml) portable, un [`.env.docker.example`](../.env.docker.example) et un workflow GitHub Actions [`.github/workflows/docker-publish.yml`](../.github/workflows/docker-publish.yml) publiant automatiquement une image multi-arch (`amd64`/`arm64`) sur **GHCR**.
-
-1. **Build et démarrage local (ou sur votre serveur) :**
-   ```bash
-   cp .env.docker.example .env.docker
-   docker compose --env-file .env.docker up -d --build
-   ```
-
-2. **Vérifier la santé du conteneur :**
-   ```bash
-   curl -s http://127.0.0.1:8000/health
-   # -> {"status":"ok","service":"mcp-idhall","version":"0.1.0"}
-   ```
-
-3. **Configuration derrière Nginx Proxy Manager (NPM) :**
-   * **Details :**
-     * *Domain Names* : `mcp-idhall.votre-domaine.fr`
-     * *Scheme* : `http`
-     * *Forward Hostname / IP* : IP du serveur (ou `mcp-idhall` si relié au même réseau Docker externe NPM)
-     * *Forward Port* : `8000`
-     * Cochez **Block Common Exploits** et **Websockets Support**.
-   * **SSL :** activez votre certificat Let's Encrypt + **Force SSL** + **HTTP/2 Support**.
-   * **Advanced (recommandé pour le streaming MCP `streamable-http` / `sse`) :**
-     ```nginx
-     proxy_buffering off;
-     proxy_cache off;
-     proxy_read_timeout 3600s;
-     proxy_send_timeout 3600s;
-     ```
-
-4. **Déploiement depuis GHCR (autres infrastructures) :**
-   * Une fois le dépôt poussé sur GitHub (`main` ou tag `v1.0.0`), l'image multi-arch est construite automatiquement sur `ghcr.io/<votre-user-ou-org>/mcp-idhall:latest`.
-   * Sur n'importe quel serveur, un simple `docker run` suffit :
-     ```bash
-     docker run -d --name mcp-idhall --restart unless-stopped \
-       -p 127.0.0.1:8000:8000 \
-       -e IDHALL_ALLOWED_HOSTS="*.idhall.com" \
-       --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges:true \
-       ghcr.io/<votre-user-ou-org>/mcp-idhall:latest
-     ```
+Consultez le guide dédié pas à pas (Docker CLI, Portainer, Nginx Proxy Manager et image multi-arch GHCR `ghcr.io/smilebob/mcpidhall:latest`) : **[`docs/GUIDE_DOCKER_PORTAINER.md`](GUIDE_DOCKER_PORTAINER.md)**.
 
 ### Lancer le serveur en mode HTTP (sans Docker)
 
 ```bash
-uv run mcp-idhall --transport streamable-http --host 0.0.0.0 --port 8000
+uv run mcp-idhall --transport streamable-http --host 127.0.0.1 --port 8000
 ```
 
-> 🔒 **Sécurité par défaut :** En mode `streamable-http` ou `sse`, le fichier `.env` n'est **pas** chargé automatiquement (sauf si vous ajoutez explicitement `--load-dotenv`). Chaque requête HTTP **doit** donc contenir son propre en-tête `Authorization: Bearer <jwt>`.
+> 🔒 **Sécurité par défaut :** En mode `streamable-http` ou `sse`, le fichier `.env` n'est **pas** chargé automatiquement (sauf `--load-dotenv`), et le repli sur `IDHALL_API_TOKEN` est **bloqué par défaut même si l'en-tête `Authorization` est absent** (sauf `MCP_ALLOW_ENV_TOKEN_IN_HTTP=true`). Placez toujours un reverse proxy HTTPS devant le serveur.
 
 ### Configurer un client MCP distant
 
@@ -307,10 +276,11 @@ Chaque utilisateur configure son client MCP avec l'URL du serveur et **son propr
 ### Bonnes pratiques de mise en production
 
 1. **Reverse proxy HTTPS obligatoire :** Placez Nginx, Caddy ou Traefik devant `mcp-idhall` (écoute locale `127.0.0.1:8000`) avec TLS/HTTPS pour chiffrer les jetons JWT en transit.
-2. **Protection anti-SSRF :** Par défaut, `MCPIdhall` n'accepte que les instances HTTPS en `*.idhall.com`. Si vous hébergez IDhall *on-premise* sur un domaine interne, définissez explicitement :
+2. **Protection anti-SSRF (déploiement on-premise) :** Par défaut, `MCPIdhall` n'accepte que les instances HTTPS publiques en `*.idhall.com` sur le port `443` et bloque les IP privées/RFC 1918, CGNAT, loopback et metadata cloud. Si vous hébergez IDhall *on-premise* sur un réseau interne, définissez explicitement :
    ```bash
    export IDHALL_BASE_URL="https://idhall.mon-entreprise.intra"
    export IDHALL_ALLOWED_HOSTS="idhall.mon-entreprise.intra"
+   export IDHALL_ALLOW_PRIVATE_NETWORKS="true"  # Uniquement pour une instance on-premise interne de confiance
    ```
 3. **Gestion du Rate Limiting (`HTTP 429`) :** Le client HTTP intégré applique automatiquement un backoff exponentiel (jusqu'à 4 tentatives, en respectant `Retry-After`) pour absorber les pics sans échouer brutalement.
 4. **Exemple de service `systemd` (Linux) :**
@@ -341,17 +311,29 @@ Chaque utilisateur configure son client MCP avec l'URL du serveur et **son propr
 
 ## 6. Annexe — Référence des variables d'environnement & Dépannage (FAQ)
 
-### Variables d'environnement
+### Variables d'environnement (19 variables runtime)
 
-| Variable | Obligatoire | Défaut | Description |
-| :--- | :---: | :--- | :--- |
-| `IDHALL_API_TOKEN` | En mode `stdio` | — | Jeton JWT IDhall personnel (ignoré si `Authorization: Bearer` est fourni en HTTP) |
-| `IDHALL_BASE_URL` | Non | Claim `iss` du JWT | URL HTTPS de votre instance IDhall (ex. `https://mon-entreprise.idhall.com`) |
-| `IDHALL_ALLOWED_HOSTS` | Non | `*.idhall.com` | Liste d'hôtes HTTPS autorisés séparés par des virgules (protection SSRF) |
-| `MCP_AUDIT_LOG` | Non | `true` | Active la journalisation d'audit JSON sur `stderr` (sans secrets ni données métier) |
-| `IDHALL_LANGUAGE` | Non | `fr` | Valeur de l'en-tête `Accept-Language` (`fr`, `en`…) |
-| `IDHALL_TIMEZONE` | Non | — | Valeur de l'en-tête `IDhall-Timezone` (ex. `Europe/Paris`) |
-| `IDHALL_REFERENCE_JSON` | Non | `docs/idhall_api_reference.json` | Chemin alternatif vers l'export JSON du référentiel local |
+| Variable | Catégorie | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `IDHALL_API_TOKEN` | Auth | — | Jeton JWT IDhall personnel pour le mode `stdio`. **Bloqué par défaut en mode HTTP même si `Authorization` est absent**, sauf `MCP_ALLOW_ENV_TOKEN_IN_HTTP=true`. |
+| `IDHALL_BASE_URL` | Auth / Tenant | Claim `iss` du JWT | URL HTTPS de votre instance IDhall. Verrouille le trafic sortant sur cet hôte si `IDHALL_ALLOWED_HOSTS` n'est pas défini. |
+| `MCP_ALLOW_ENV_TOKEN_IN_HTTP` | Auth | `false` | Opt-in autorisant le repli sur `IDHALL_API_TOKEN` en mode HTTP (déconseillé en serveur multi-utilisateurs). |
+| `IDHALL_ALLOWED_HOSTS` | SSRF | `*.idhall.com` | Liste d'hôtes HTTPS autorisés séparés par des virgules (supporte `*.domaine` et `*`). |
+| `IDHALL_ALLOW_PRIVATE_NETWORKS` | SSRF | `false` | Passer à `true` **uniquement** pour une instance IDhall on-premise sur réseau privé. |
+| `IDHALL_ALLOW_CUSTOM_PORTS` | SSRF | `false` | Passer à `true` pour autoriser un port HTTPS différent de `443` sur l'URL IDhall. |
+| `IDHALL_ALLOW_BASE_URL_OVERRIDE` | SSRF | `false` | Passer à `true` pour autoriser un hôte `X-IDhall-Base-Url` différent du claim JWT `iss`. |
+| `IDHALL_READ_ONLY` | Contrôle d'accès | `false` | Passer à `true` pour bloquer toute mutation (`POST`/`PUT`/`PATCH`/`DELETE` et uploads) en `HTTP 403`. |
+| `MCP_TRANSPORT` | Transport | `stdio` (`streamable-http` en Docker) | Transport MCP actif : `stdio`, `streamable-http` ou `sse`. |
+| `MCP_HOST` | Transport | `127.0.0.1` (`0.0.0.0` en Docker) | Adresse d'écoute HTTP (`streamable-http` / `sse`). |
+| `MCP_PORT` | Transport | `8000` | Port d'écoute HTTP (`streamable-http` / `sse`). |
+| `MCP_ALLOWED_ORIGINS` | Sécurité HTTP | — *(même `Host`)* | Liste d'origines navigateur `Origin` autorisées (supporte `*`) pour le middleware anti-DNS-rebinding. |
+| `MCP_MAX_HTTP_BODY_BYTES` | Limites | Dérivé du plafond upload (~35,3 Mio) | Taille maximale d'une requête HTTP entrante (`HTTP 413` si dépassée). |
+| `IDHALL_MAX_UPLOAD_BYTES` | Limites | `26214400` (25 Mio) | Taille maximale d'un fichier décodé pour `idhall_upload_resource`. |
+| `IDHALL_MAX_RESPONSE_BYTES` | Limites | `20971520` (20 Mio) | Taille maximale d'une réponse API IDhall (`HTTP 502` si dépassée). |
+| `IDHALL_LANGUAGE` | Localisation | `fr` | Valeur par défaut de l'en-tête `Accept-Language` (`fr`, `en`…). |
+| `IDHALL_TIMEZONE` | Localisation | — | Valeur par défaut de l'en-tête `IDhall-Timezone` (ex. `Europe/Paris`). |
+| `IDHALL_REFERENCE_JSON` | Catalogue | `docs/idhall_api_reference.json` | Chemin alternatif vers le catalogue local des 208 endpoints. |
+| `MCP_AUDIT_LOG` | Observabilité | `true` | Émet des logs d'audit JSON structurés sur `stderr` (zéro jeton ni donnée métier). |
 
 ### Dépannage rapide
 
@@ -360,7 +342,10 @@ Chaque utilisateur configure son client MCP avec l'URL du serveur et **son propr
 | `Aucun jeton JWT IDhall fourni` | En-tête `Authorization` manquant (HTTP) ou `IDHALL_API_TOKEN` absent (`stdio`) | Vérifiez votre config client MCP (`headers.Authorization` ou `env.IDHALL_API_TOKEN`). |
 | `Votre jeton JWT IDhall est expiré` | Date `exp` du jeton dépassée | Générez un nouveau jeton dans `Mon compte > Connexion et sécurité`. |
 | `HTTP 401` | Jeton révoqué, clé de signature régénérée ou IP non autorisée | Vérifiez les restrictions IP du jeton dans IDhall ou générez-en un nouveau. |
-| `HTTP 403` | Permissions insuffisantes sur l'objet ou l'action | Normal : l'API applique vos droits IDhall. Demandez l'ajustement de profil à votre administrateur IDhall. |
-| `HTTP 429 Too Many Requests` | Trop de requêtes simultanées vers Apache/IDhall | Le serveur réessaie automatiquement avec backoff. Évitez les boucles massives sur de grandes listes ; utilisez `page_size=100` et `filter`. |
+| `HTTP 403` (IDhall ou `IDHALL_READ_ONLY`) | Permissions RBAC insuffisantes ou `IDHALL_READ_ONLY=true` | Vérifiez votre profil IDhall ou désactivez `IDHALL_READ_ONLY` si l'écriture est souhaitée. |
+| `HTTP 403` (`Forbidden origin`) | En-tête navigateur `Origin` différent de `Host` | Ajoutez l'origine navigateur autorisée dans `MCP_ALLOWED_ORIGINS`. |
+| `HTTP 413` (`Payload Too Large`) | Corps HTTP entrant supérieur à `MCP_MAX_HTTP_BODY_BYTES` | Réduisez la taille de la pièce jointe ou augmentez `IDHALL_MAX_UPLOAD_BYTES` / `MCP_MAX_HTTP_BODY_BYTES`. |
+| `X-IDhall-Base-Url` rejeté | L'hôte de l'en-tête diffère du claim JWT `iss` | Alignez l'en-tête avec votre émetteur JWT ou activez `IDHALL_ALLOW_BASE_URL_OVERRIDE=true` derrière un proxy réécrivant l'hôte. |
+| `HTTP 429 Too Many Requests` | Trop de requêtes simultanées vers Apache/IDhall | Le serveur réessaie automatiquement avec backoff. Évitez les boucles massives ; utilisez `page_size=100` et `filter`. |
 | `Hôte IDhall non autorisé` | Domaine personnalisé hors `*.idhall.com` | Ajoutez votre domaine dans `IDHALL_ALLOWED_HOSTS` ou `IDHALL_BASE_URL`. |
 | Seuls `id` et `title` apparaissent | Comportement normal d'IDhall sans paramètre `props` | Demandez explicitement les champs souhaités (l'IA passera `props=[...]`). |

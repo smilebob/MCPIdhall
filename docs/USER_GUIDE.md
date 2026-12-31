@@ -140,6 +140,12 @@ By default, IDhall `GET` endpoints return only minimal fields (`id`, `title`). T
 * **Workflow transitions (`idhall_transition_idea_stage`):**
   `standby`, `change-approver`, `request-details`, `request-expertise`, `approve--request-implementation-schedule`, `approve--launch-implementation`, `approve--end-implementation`, `reject`, `end-implementation`, `close`, `cancel`.
 
+### Binary File Attachments & Write Guardrails (`v0.4.0`)
+
+* **Binary attachments (`idhall_upload_resource`):** uploads files in RFC 7578 `multipart/form-data` (up to `25 MiB` by default, configurable via `IDHALL_MAX_UPLOAD_BYTES`) on 6 targets: `idea` (`field` required: `context`, `description`, or `benefits`), `opportunity-analysis`, `action-plan-task` (`task_id` required), `plan`, `event`, and `risk`.
+* **Targeted spelling confirmation:** before any free-text write (idea, contribution, memo, task, progress/transition comment, audit), the server instructions and `idhall` skill prompt for a brief confirmation on unverified proper nouns (company, person, product, site, acronym) or uncertain/dictated words.
+* **Action extraction on contributions (`W6`):** with the `idhall` skill, adding a contribution from meeting notes, emails, or transcripts extracts concrete actions, checks existing tasks in 1 call to avoid duplicates, and proposes creations/updates for confirmation.
+
 ---
 
 ## 4. Advanced Level — Unlock 100% of All 208 IDhall Endpoints
@@ -189,25 +195,45 @@ See the dedicated beginner-to-pro deployment guide: **[`docs/DOCKER_PORTAINER_GU
 uv run mcp-idhall --transport streamable-http --host 127.0.0.1 --port 8000
 ```
 
-> 🔒 **Security by default:** In HTTP modes (`streamable-http` / `sse`), `.env` is **never** loaded automatically unless `--load-dotenv` is explicitly passed. Always place a TLS reverse proxy (Nginx Proxy Manager, Caddy, Traefik, Nginx) in front of the server.
+> 🔒 **Security by default:** In HTTP modes (`streamable-http` / `sse`), `.env` is **never** loaded automatically unless `--load-dotenv` is explicitly passed, and fallback to `IDHALL_API_TOKEN` is **blocked by default** unless `MCP_ALLOW_ENV_TOKEN_IN_HTTP=true`. Always place a TLS reverse proxy (Nginx Proxy Manager, Caddy, Traefik, Nginx) in front of the server.
+
+### On-Premise IDhall Deployments (Private Network)
+
+By default, anti-SSRF protection allows only public HTTPS `*.idhall.com` hosts on port `443` and blocks private/RFC 1918, CGNAT, loopback, and cloud-metadata IPs. For an internal on-premise IDhall instance, explicitly configure:
+
+```bash
+export IDHALL_BASE_URL="https://idhall.my-company.internal"
+export IDHALL_ALLOWED_HOSTS="idhall.my-company.internal"
+export IDHALL_ALLOW_PRIVATE_NETWORKS="true"  # Only for trusted internal on-premise instances
+```
 
 ---
 
 ## 6. Appendix — Environment Variables & Troubleshooting FAQ
 
-### Environment Variables
+### Environment Variables (All 19 Runtime Variables)
 
-| Variable | Required | Default | Description |
-| :--- | :---: | :--- | :--- |
-| `IDHALL_API_TOKEN` | In `stdio` mode | — | Personal IDhall JWT (ignored when HTTP `Authorization: Bearer` is present) |
-| `IDHALL_BASE_URL` | No | JWT `iss` claim | HTTPS URL of your IDhall instance |
-| `IDHALL_ALLOWED_HOSTS` | No | `*.idhall.com` | Comma-separated allowed HTTPS hostnames (SSRF protection) |
-| `MCP_AUDIT_LOG` | No | `true` | Emit structured JSON audit logs on `stderr` (no secrets or payloads) |
-| `IDHALL_LANGUAGE` | No | `fr` | `Accept-Language` header (`en`, `fr`, …) |
-| `IDHALL_TIMEZONE` | No | — | `IDhall-Timezone` header (e.g., `UTC`, `Europe/Paris`) |
-| `IDHALL_REFERENCE_JSON` | No | `docs/idhall_api_reference.json` | Path to local API reference catalog |
-| `MCP_TRANSPORT` | No | `stdio` (`streamable-http` in Docker) | `stdio`, `streamable-http`, or `sse` |
-| `MCP_HOST` / `MCP_PORT` | No | `127.0.0.1` / `8000` | HTTP bind host and port |
+| Variable | Category | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `IDHALL_API_TOKEN` | Auth | — | Personal IDhall JWT for `stdio` mode. **Blocked by default in HTTP modes even if `Authorization` is absent**, unless `MCP_ALLOW_ENV_TOKEN_IN_HTTP=true`. |
+| `IDHALL_BASE_URL` | Auth / Tenant | JWT `iss` claim | HTTPS URL of your IDhall instance. Locks outbound traffic to this host when `IDHALL_ALLOWED_HOSTS` is unset. |
+| `MCP_ALLOW_ENV_TOKEN_IN_HTTP` | Auth | `false` | Opt-in to allow `IDHALL_API_TOKEN` fallback in HTTP modes (discouraged for multi-user servers). |
+| `IDHALL_ALLOWED_HOSTS` | SSRF | `*.idhall.com` | Comma-separated allowed HTTPS hostnames (supports `*.domain` and `*`). |
+| `IDHALL_ALLOW_PRIVATE_NETWORKS` | SSRF | `false` | Set `true` **only** for internal on-premise IDhall deployments on private IPs. |
+| `IDHALL_ALLOW_CUSTOM_PORTS` | SSRF | `false` | Set `true` to allow non-`443` HTTPS ports on the IDhall base URL. |
+| `IDHALL_ALLOW_BASE_URL_OVERRIDE` | SSRF | `false` | Set `true` to allow `X-IDhall-Base-Url` host to differ from the JWT `iss` host. |
+| `IDHALL_READ_ONLY` | Access Control | `false` | Set `true` to block all mutating requests (`POST`/`PUT`/`PATCH`/`DELETE` and uploads) with `HTTP 403`. |
+| `MCP_TRANSPORT` | Transport | `stdio` (`streamable-http` in Docker) | Active MCP transport: `stdio`, `streamable-http`, or `sse`. |
+| `MCP_HOST` | Transport | `127.0.0.1` (`0.0.0.0` in Docker) | HTTP listen address (`streamable-http` / `sse`). |
+| `MCP_PORT` | Transport | `8000` | HTTP listen port (`streamable-http` / `sse`). |
+| `MCP_ALLOWED_ORIGINS` | HTTP Security | — *(same `Host`)* | Comma-separated browser `Origin` allowlist (supports `*`) for DNS-rebinding middleware. |
+| `MCP_MAX_HTTP_BODY_BYTES` | Limits | Derived from upload cap (~35.3 MiB) | Maximum incoming HTTP request body size (`HTTP 413` on overflow). |
+| `IDHALL_MAX_UPLOAD_BYTES` | Limits | `26214400` (25 MiB) | Maximum decoded binary attachment size for `idhall_upload_resource`. |
+| `IDHALL_MAX_RESPONSE_BYTES` | Limits | `20971520` (20 MiB) | Maximum upstream IDhall HTTP response size (`HTTP 502` on overflow). |
+| `IDHALL_LANGUAGE` | Localization | `fr` | Default `Accept-Language` header (`en`, `fr`, …). |
+| `IDHALL_TIMEZONE` | Localization | — | Default `IDhall-Timezone` header (e.g., `UTC`, `Europe/Paris`). |
+| `IDHALL_REFERENCE_JSON` | Catalog | `docs/idhall_api_reference.json` | Path to local 208-endpoint API reference catalog. |
+| `MCP_AUDIT_LOG` | Observability | `true` | Emit structured JSON audit logs on `stderr` (never logs tokens or payloads). |
 
 ### Troubleshooting
 
@@ -216,6 +242,9 @@ uv run mcp-idhall --transport streamable-http --host 127.0.0.1 --port 8000
 | `Aucun jeton JWT IDhall fourni` | Missing `Authorization` header (HTTP) or `IDHALL_API_TOKEN` (`stdio`) | Check your MCP client config (`headers.Authorization` or `env.IDHALL_API_TOKEN`). |
 | `Votre jeton JWT IDhall est expiré` | Token `exp` timestamp passed | Generate a new token in IDhall (`My Account > Login & Security`). |
 | `HTTP 401` | Revoked token, rotated signing key, or IP restriction | Check IP restrictions in IDhall or generate a new token. |
-| `HTTP 403` | Insufficient RBAC permissions | Expected: IDhall enforces your user profile permissions. |
+| `HTTP 403` (IDhall or `IDHALL_READ_ONLY`) | Insufficient RBAC permissions or `IDHALL_READ_ONLY=true` | Check your IDhall profile permissions or disable `IDHALL_READ_ONLY` if writes are intended. |
+| `HTTP 403` (`Forbidden origin`) | Browser `Origin` header not matching `Host` | Add the allowed browser origin to `MCP_ALLOWED_ORIGINS`. |
+| `HTTP 413` (`Payload Too Large`) | Incoming HTTP body exceeds `MCP_MAX_HTTP_BODY_BYTES` | Reduce attachment size or raise `IDHALL_MAX_UPLOAD_BYTES` / `MCP_MAX_HTTP_BODY_BYTES`. |
+| `X-IDhall-Base-Url` rejected | Header host does not match JWT `iss` host | Align the header with your JWT issuer or set `IDHALL_ALLOW_BASE_URL_OVERRIDE=true` behind a rewriting proxy. |
 | `HTTP 429 Too Many Requests` | Apache rate limit hit | Built-in exponential backoff retries automatically; use `page_size=100` and `filter`. |
 | Only `id` and `title` returned | Default minimal projection in IDhall | Ask for specific fields so the AI passes `props=[...]`. |

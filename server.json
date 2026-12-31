@@ -19,6 +19,12 @@
       },
       "environmentVariables": [
         {
+          "name": "IDHALL_BASE_URL",
+          "description": "Optional default HTTPS IDhall base URL; locks outbound host when IDHALL_ALLOWED_HOSTS is unset",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
           "name": "IDHALL_ALLOWED_HOSTS",
           "description": "Comma-separated allowed HTTPS IDhall hostnames (default: *.idhall.com)",
           "isRequired": false,
@@ -31,8 +37,50 @@
           "isSecret": false
         },
         {
+          "name": "IDHALL_ALLOW_CUSTOM_PORTS",
+          "description": "Set to true to allow non-443 HTTPS ports on the IDhall base URL (default: false)",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "IDHALL_ALLOW_BASE_URL_OVERRIDE",
+          "description": "Set to true to allow X-IDhall-Base-Url host to differ from the JWT iss claim (default: false)",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
           "name": "IDHALL_READ_ONLY",
           "description": "Set to true to block all POST/PUT/PATCH/DELETE requests server-side (default: false)",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "MCP_AUDIT_LOG",
+          "description": "Emit structured JSON audit logs on stderr without tokens or payloads (default: true)",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "MCP_ALLOWED_ORIGINS",
+          "description": "Comma-separated allowed browser Origin headers for DNS-rebinding protection",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "MCP_MAX_HTTP_BODY_BYTES",
+          "description": "Maximum incoming HTTP request body size in bytes (default derived from upload cap)",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "IDHALL_MAX_UPLOAD_BYTES",
+          "description": "Maximum decoded binary attachment upload size in bytes (default: 26214400)",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "IDHALL_MAX_RESPONSE_BYTES",
+          "description": "Maximum upstream IDhall HTTP response size in bytes (default: 20971520)",
           "isRequired": false,
           "isSecret": false
         },

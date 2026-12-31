@@ -14,7 +14,7 @@ Ce guide explique **étape par étape**, sans jargon inutile, comment déployer 
 * **Aucun mot de passe ni jeton JWT à mettre sur le serveur :** ce serveur MCP est multi-utilisateurs. Chaque personne qui s'y connecte enverra son propre jeton JWT IDhall depuis son client IA.
 * **Prérequis :**
   * Un serveur Linux (ou NAS, Raspberry Pi, VPS, VM) avec **Docker** installé (et **Portainer** si vous utilisez la Méthode B).
-  * Si vous utilisez l'image prête à l'emploi sur GitHub (`ghcr.io`), remplacez `<votre-user>` par votre nom d'utilisateur ou d'organisation GitHub dans les exemples ci-dessous.
+  * L'image officielle multi-architecture (`linux/amd64`, `linux/arm64`) est publiée sur `ghcr.io/smilebob/mcpidhall:latest`.
 
 ---
 
@@ -28,7 +28,7 @@ Lancez simplement cette commande sur votre serveur :
 docker run -d \
   --name mcp-idhall \
   --restart unless-stopped \
-  -p 8000:8000 \
+  -p 127.0.0.1:8000:8000 \
   -e IDHALL_ALLOWED_HOSTS="*.idhall.com" \
   -e IDHALL_LANGUAGE="fr" \
   -e IDHALL_TIMEZONE="Europe/Paris" \
@@ -55,7 +55,7 @@ curl http://127.0.0.1:8000/health
 
 Si tout est bon, vous devez voir :
 ```json
-{"status":"ok","service":"mcp-idhall","version":"0.1.0"}
+{"status":"ok","service":"mcp-idhall","version":"0.4.0"}
 ```
 
 ---
@@ -78,8 +78,8 @@ Portainer vous permet de tout faire à la souris depuis votre navigateur.
 2. Laissez **Build method** sur **`Web editor`**.
 3. Collez **l'un des deux blocs** ci-dessous dans l'éditeur :
 
-#### Option 1 — Simple (port `8000` ouvert sur le serveur)
-*(Idéal si vous débutez ou si NPM pointe vers l'IP de votre serveur sur le port `8000`.)*
+#### Option 1 — Liaison locale (`127.0.0.1:8000`, tests locaux ou reverse proxy sur l'hôte)
+*(N'expose le port `8000` que sur `127.0.0.1`. Si Nginx Proxy Manager tourne dans Docker sur le **même serveur**, utilisez impérativement l'**Option 2** ci-dessous : un conteneur NPM ne peut pas joindre `127.0.0.1` de l'hôte. Si NPM tourne sur un **autre serveur du LAN**, remplacez par `"<IP_LAN_SERVEUR>:8000:8000"` ou `"8000:8000"` protégé par pare-feu.)*
 
 ```yaml
 services:
@@ -88,7 +88,7 @@ services:
     container_name: mcp-idhall
     restart: unless-stopped
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     environment:
       MCP_TRANSPORT: "streamable-http"
       IDHALL_ALLOWED_HOSTS: "*.idhall.com"
@@ -175,8 +175,8 @@ C'est tout !
    * **Domain Names :** `mcp-idhall.votre-domaine.fr` *(créez d'abord cet enregistrement DNS vers l'IP de votre serveur)*
    * **Scheme :** `http`
    * **Forward Hostname / IP :**
-     * Si Option 1 (port `8000`) : l'IP locale de votre serveur (ex. `192.168.1.50`)
-     * Si Option 2 (réseau Docker NPM) : tapez simplement `mcp-idhall`
+     * Si Option 2 (réseau Docker NPM — **recommandé** quand NPM tourne en conteneur sur le même serveur) : tapez simplement `mcp-idhall`
+     * Si NPM tourne sur un autre serveur LAN (et que vous avez exposé `<IP_LAN_SERVEUR>:8000:8000` ou `8000:8000`) : l'IP locale du serveur (ex. `192.168.1.50`). Note : avec `127.0.0.1:8000:8000`, seul un reverse proxy installé directement sur l'hôte peut joindre le conteneur.
    * **Forward Port :** `8000`
    * Cochez **`Block Common Exploits`** et **`Websockets Support`**.
 3. **Onglet `SSL` :**
@@ -196,7 +196,7 @@ C'est tout !
 Ouvrez `https://mcp-idhall.votre-domaine.fr/health` dans votre navigateur.
 Vous devez voir s'afficher :
 ```json
-{"status":"ok","service":"mcp-idhall","version":"0.1.0"}
+{"status":"ok","service":"mcp-idhall","version":"0.4.0"}
 ```
 
 ---
@@ -226,8 +226,8 @@ Chaque utilisateur ajoute ceci dans la configuration MCP de son client IA avec *
 
 | Problème | Cause la plus fréquente | Solution |
 | :--- | :--- | :--- |
-| **Erreur `502 Bad Gateway` dans NPM** | NPM n'arrive pas à joindre le conteneur | Si Option 2 : vérifiez que `mcp-idhall` et NPM sont sur le **même réseau Docker** dans Portainer. Si Option 1 : vérifiez que le port `8000` n'est pas bloqué par le pare-feu (`ufw`). |
+| **Erreur `502 Bad Gateway` dans NPM** | NPM n'arrive pas à joindre le conteneur | Si Option 2 : vérifiez que `mcp-idhall` et NPM sont sur le **même réseau Docker** dans Portainer. Si Option 1 : `127.0.0.1:8000:8000` est injoignable depuis un conteneur NPM sur le même hôte (passez à l'Option 2) ; pour un NPM sur un autre hôte LAN (`<IP_LAN_SERVEUR>:8000:8000` ou `8000:8000`), vérifiez que le pare-feu (`ufw`) autorise le port `8000`. |
 | **Conteneur bloqué sur `unhealthy` dans Portainer** | Le conteneur n'a pas démarré correctement | Cliquez sur **Logs** du conteneur `mcp-idhall` dans Portainer pour lire le message d'erreur exact. |
-| **`Error: image not found` ou `unauthorized` sur GHCR** | L'image GitHub est privée | Rendez le package **Public** dans GitHub (*Packages > mcp-idhall > Package settings*) ou ajoutez un *Registry* GHCR dans Portainer (*Registries > Add registry*). |
+| **`Error: image not found` ou `unauthorized` sur GHCR** | L'image GitHub est privée | Rendez le package **Public** dans GitHub (*Packages > mcpidhall > Package settings*) ou ajoutez un *Registry* GHCR dans Portainer (*Registries > Add registry*). |
 | **L'IA dit `Aucun jeton JWT IDhall fourni`** | L'en-tête `Authorization` n'est pas envoyé | Vérifiez que `"headers": { "Authorization": "Bearer ..." }` est bien présent dans la config du client MCP et qu'il y a bien un espace après `Bearer`. |
 | **L'URL `/mcp` répond `404` ou échoue** | Mauvais chemin ou mauvais transport | Vérifiez que l'URL se termine bien par **`/mcp`** (et que `MCP_TRANSPORT` vaut `streamable-http`). |

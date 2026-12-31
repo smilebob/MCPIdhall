@@ -5,6 +5,14 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Se
 
 ## [Unreleased]
 
+### Documentation
+- Added colocated EGM architecture contracts (`EGM.md`, `src/EGM.md`, `src/mcp_idhall/EGM.md`, `scripts/EGM.md`) and archived the initial drift audit in `docs/egm/2026-12-31_DRIFT_REPORT.md`.
+- Aligned `docs/USER_GUIDE.md` and `docs/GUIDE_UTILISATEUR.md` to full FR/EN parity (all 19 runtime environment variables, `v0.4.0` binary uploads & guardrails, accurate `IDHALL_API_TOKEN` HTTP blocking behavior, on-premise `IDHALL_ALLOW_PRIVATE_NETWORKS=true` example, and deduplicated Docker/NPM instructions pointing to the Docker/Portainer guides).
+- Fixed stale `/health` version examples (`0.1.0` -> `0.4.0`), GHCR package slug references (`mcpidhall`), `llms.txt` tool count (`33 + 1`), `CONTRIBUTING.md` lint/coverage commands, and tightened Docker/Portainer Option 1 to `127.0.0.1:8000:8000` with explicit NPM Option 2 / LAN guidance.
+
+### Changed
+- Relayed 7 additional security and limit environment variables in `docker-compose.yml` (and documented `IDHALL_MAX_UPLOAD_BYTES` in `.env.docker.example`), completed `server.json` environment variable metadata, ignored `.coverage` and `docs/HANDOVER.md` in `.gitignore`, and extended `tests/test_repo_contract.py` and `tests/test_docker_and_scripts.py`.
+
 ## [0.4.0] — 2026-12-15
 
 ### Added

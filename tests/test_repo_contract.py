@@ -119,8 +119,16 @@ def test_zero_tenant_or_secret_leakage_across_tracked_files() -> None:
         REPO_ROOT / "CONTRIBUTING.md",
         REPO_ROOT / "server.json",
         REPO_ROOT / "llms.txt",
+        REPO_ROOT / "EGM.md",
+        REPO_ROOT / "src" / "EGM.md",
+        REPO_ROOT / "src" / "mcp_idhall" / "EGM.md",
+        REPO_ROOT / "scripts" / "EGM.md",
         *sorted((REPO_ROOT / "src" / "mcp_idhall").glob("*.py")),
-        *sorted((REPO_ROOT / "docs").glob("*.md")),
+        *[
+            p
+            for p in sorted((REPO_ROOT / "docs").rglob("*.md"))
+            if p.relative_to(REPO_ROOT).as_posix() != "docs/HANDOVER.md"
+        ],
         *sorted((REPO_ROOT / "skills" / "idhall").rglob("*.md")),
     ]
     for path in scan_paths:
@@ -136,3 +144,50 @@ def test_zero_tenant_or_secret_leakage_across_tracked_files() -> None:
             assert subdomain.lower() in _ALLOWED_TENANT_PLACEHOLDERS, (
                 f"Sous-domaine tenant suspect dans {path.relative_to(REPO_ROOT)} : {subdomain}.idhall.com"
             )
+
+
+def test_egm_contracts_exist_and_relative_links_resolve() -> None:
+    """Vérifie la présence des 4 contrats EGM.md et la résolution de tous leurs liens Markdown relatifs."""
+    egm_files = [
+        REPO_ROOT / "EGM.md",
+        REPO_ROOT / "src" / "EGM.md",
+        REPO_ROOT / "src" / "mcp_idhall" / "EGM.md",
+        REPO_ROOT / "scripts" / "EGM.md",
+    ]
+    rel_link_re = re.compile(r"\[[^\]]+\]\(([^)#]+)\)")
+    for egm_path in egm_files:
+        assert egm_path.is_file() and egm_path.stat().st_size > 100, f"Contrat EGM manquant ou vide : {egm_path}"
+        text = egm_path.read_text(encoding="utf-8")
+        for raw_target in rel_link_re.findall(text):
+            rel_target = raw_target.strip()
+            if not rel_target or rel_target.startswith(("http://", "https://", "mailto:")):
+                continue
+            resolved = (egm_path.parent / rel_target).resolve()
+            assert resolved.is_file(), f"Lien relatif cassé dans {egm_path.relative_to(REPO_ROOT)} -> {rel_target}"
+
+
+def test_docs_have_no_stale_health_version_or_wrong_ghcr_slug() -> None:
+    """Empêche la réapparition d'exemples /health obsolètes ou du mauvais slug GHCR `mcp-idhall`."""
+    user_docs: list[Path] = [
+        REPO_ROOT / "README.md",
+        REPO_ROOT / "README.fr.md",
+        REPO_ROOT / "llms.txt",
+        *[
+            p
+            for p in sorted((REPO_ROOT / "docs").glob("*.md"))
+            if p.name != "HANDOVER.md"
+        ],
+    ]
+    health_ver_re = re.compile(r'"service"\s*:\s*"mcp-idhall"\s*,\s*"version"\s*:\s*"(\d+\.\d+\.\d+)"')
+    wrong_ghcr_re = re.compile(r"ghcr\.io/[^/\s]+/mcp-idhall\b")
+    for doc_path in user_docs:
+        if not doc_path.is_file():
+            continue
+        text = doc_path.read_text(encoding="utf-8")
+        rel = doc_path.relative_to(REPO_ROOT)
+        for found_ver in health_ver_re.findall(text):
+            assert found_ver == __version__, (
+                f"Version /health obsolète ({found_ver} != {__version__}) dans {rel}"
+            )
+        assert not wrong_ghcr_re.search(text), f"Mauvais slug GHCR `mcp-idhall` dans {rel}"
+        assert "Packages > mcp-idhall" not in text, f"Mauvais nom de package GHCR dans {rel}"

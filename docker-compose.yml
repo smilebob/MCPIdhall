@@ -27,6 +27,15 @@ services:
       IDHALL_READ_ONLY: "${IDHALL_READ_ONLY:-false}"
       # Optionnel : URL IDhall par défaut si un JWT n'a pas de claim `iss`
       IDHALL_BASE_URL: "${IDHALL_BASE_URL:-}"
+      # Journalisation d'audit JSON structurée sur stderr (zéro secret)
+      MCP_AUDIT_LOG: "${MCP_AUDIT_LOG:-true}"
+      # Réglages optionnels transport HTTP, anti-SSRF et plafonds anti-DoS
+      MCP_ALLOWED_ORIGINS: "${MCP_ALLOWED_ORIGINS:-}"
+      MCP_MAX_HTTP_BODY_BYTES: "${MCP_MAX_HTTP_BODY_BYTES:-}"
+      IDHALL_MAX_UPLOAD_BYTES: "${IDHALL_MAX_UPLOAD_BYTES:-}"
+      IDHALL_MAX_RESPONSE_BYTES: "${IDHALL_MAX_RESPONSE_BYTES:-}"
+      IDHALL_ALLOW_CUSTOM_PORTS: "${IDHALL_ALLOW_CUSTOM_PORTS:-false}"
+      IDHALL_ALLOW_BASE_URL_OVERRIDE: "${IDHALL_ALLOW_BASE_URL_OVERRIDE:-false}"
       IDHALL_LANGUAGE: "${IDHALL_LANGUAGE:-fr}"
       IDHALL_TIMEZONE: "${IDHALL_TIMEZONE:-Europe/Paris}"
 

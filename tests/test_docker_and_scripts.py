@@ -37,7 +37,19 @@ def test_docker_compose_hardening_invariants() -> None:
     assert "cap_drop:" in compose and "- ALL" in compose
     assert "pids_limit:" in compose
     assert "mem_limit:" in compose
-    assert "IDHALL_ALLOW_PRIVATE_NETWORKS" in compose
+    for env_var in (
+        "IDHALL_ALLOW_PRIVATE_NETWORKS",
+        "MCP_AUDIT_LOG",
+        "MCP_ALLOWED_ORIGINS",
+        "MCP_MAX_HTTP_BODY_BYTES",
+        "IDHALL_MAX_UPLOAD_BYTES",
+        "IDHALL_MAX_RESPONSE_BYTES",
+        "IDHALL_ALLOW_CUSTOM_PORTS",
+        "IDHALL_ALLOW_BASE_URL_OVERRIDE",
+    ):
+        assert re.search(rf"^\s+{env_var}:\s*", compose, re.MULTILINE) is not None, (
+            f"Variable de durcissement manquante ou commentée dans docker-compose.yml : {env_var}"
+        )
 
 
 def test_build_docs_and_openapi_script_helpers() -> None:

@@ -113,6 +113,7 @@ Chaque client MCP distant se connecte en HTTPS avec son propre jeton :
 | **Spécification OpenAPI 3.1.0** | [`docs/openapi.json`](docs/openapi.json) | [`docs/openapi.json`](docs/openapi.json) |
 | **Synthèse API (208 endpoints)** | [`docs/IDHALL_API_SYNTHESE.md`](docs/IDHALL_API_SYNTHESE.md) | [`docs/IDHALL_API_SYNTHESE.md`](docs/IDHALL_API_SYNTHESE.md) |
 | **Changelog, Sécurité & Contribution** | [`CHANGELOG.md`](CHANGELOG.md) · [`SECURITY.md`](SECURITY.md) · [`CONTRIBUTING.md`](CONTRIBUTING.md) | [`CHANGELOG.md`](CHANGELOG.md) · [`SECURITY.md`](SECURITY.md) |
+| **Contrats d'architecture (EGM)** | [`EGM.md`](EGM.md) · [`docs/egm/`](docs/egm/2026-12-31_DRIFT_REPORT.md) | [`EGM.md`](EGM.md) · [`docs/egm/`](docs/egm/2026-12-31_DRIFT_REPORT.md) |
 | **Registre MCP & Découverte IA** | [`server.json`](server.json) · [`llms.txt`](llms.txt) | [`server.json`](server.json) · [`llms.txt`](llms.txt) |
 
 ---

@@ -13,11 +13,14 @@ uv sync --extra dev
 ## Quality & Security Checks (Required Before PR)
 
 ```bash
-uv run ruff check src tests
+uv run ruff check src tests scripts
 uv run mypy src
 uv run pip-audit --skip-editable
-uv run pytest -v
+uv run pytest -v --cov=mcp_idhall --cov-report=term-missing
 ```
+
+* Test coverage must remain **>= 95%** (`pyproject.toml`), including bilingual FR/EN parity and anti-leak checks in `tests/test_repo_contract.py` and `tests/test_skill_integrity.py`.
+* Keep the architecture contracts (`EGM.md`, `src/EGM.md`, `src/mcp_idhall/EGM.md`, `scripts/EGM.md`) aligned when interfaces, invariants, or side effects change.
 
 ## Privacy & Security Rules / Règles de confidentialité
 
