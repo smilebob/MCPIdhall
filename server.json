@@ -97,64 +97,6 @@
           "isSecret": false
         }
       ]
-    },
-    {
-      "registryType": "pypi",
-      "identifier": "mcp-idhall",
-      "version": "0.4.0",
-      "transport": {
-        "type": "stdio"
-      },
-      "environmentVariables": [
-        {
-          "name": "IDHALL_API_TOKEN",
-          "description": "Personal IDhall JWT token generated in My Account > Login & Security > REST API authentication tokens",
-          "isRequired": true,
-          "isSecret": true
-        },
-        {
-          "name": "IDHALL_BASE_URL",
-          "description": "Optional default HTTPS IDhall base URL; locks outbound host when IDHALL_ALLOWED_HOSTS is unset",
-          "isRequired": false,
-          "isSecret": false
-        },
-        {
-          "name": "IDHALL_ALLOWED_HOSTS",
-          "description": "Comma-separated allowed HTTPS IDhall hostnames (default: *.idhall.com)",
-          "isRequired": false,
-          "isSecret": false
-        },
-        {
-          "name": "IDHALL_ALLOW_PRIVATE_NETWORKS",
-          "description": "Set to true only for internal on-premise IDhall deployments (default: false)",
-          "isRequired": false,
-          "isSecret": false
-        },
-        {
-          "name": "IDHALL_ALLOW_CUSTOM_PORTS",
-          "description": "Set to true to allow non-443 HTTPS ports on the IDhall base URL (default: false)",
-          "isRequired": false,
-          "isSecret": false
-        },
-        {
-          "name": "IDHALL_READ_ONLY",
-          "description": "Set to true to block all POST/PUT/PATCH/DELETE requests server-side (default: false)",
-          "isRequired": false,
-          "isSecret": false
-        },
-        {
-          "name": "IDHALL_LANGUAGE",
-          "description": "Accept-Language header sent to IDhall (e.g. en, fr)",
-          "isRequired": false,
-          "isSecret": false
-        },
-        {
-          "name": "IDHALL_TIMEZONE",
-          "description": "IDhall-Timezone header (e.g. UTC, Europe/Paris)",
-          "isRequired": false,
-          "isSecret": false
-        }
-      ]
     }
   ]
 }

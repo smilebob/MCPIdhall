@@ -12,7 +12,6 @@
 [![Build & Publish Docker](https://github.com/smilebob/MCPIdhall/actions/workflows/docker-publish.yml/badge.svg)](https://github.com/smilebob/MCPIdhall/actions/workflows/docker-publish.yml)
 [![Glama MCP Server](https://glama.ai/mcp/servers/smilebob/MCPIdhall/badges/score.svg)](https://glama.ai/mcp/servers/smilebob/MCPIdhall)
 [![Docs & OpenAPI Explorer](https://img.shields.io/badge/Docs-GitHub_Pages_%2B_OpenAPI-0284C7?logo=githubpages&logoColor=white)](https://smilebob.github.io/MCPIdhall/fr/)
-[![PyPI](https://img.shields.io/badge/PyPI-mcp--idhall-3775A9?logo=pypi&logoColor=white)](https://pypi.org/project/mcp-idhall/)
 
 **MCPIdhall** est un serveur **Model Context Protocol (MCP)** open-source basé sur **FastMCP**, offrant un accès **lecture et écriture** complet à l'**API REST v1 d'IDhall** (*Humanperf Software* — plateforme de management de l'innovation, d'amélioration continue et de plans d'action).
 
@@ -35,14 +34,14 @@
 
 ### 1. En local (`stdio` — Antigravity, Claude Desktop, Cursor, VS Code)
 
-**Option la plus rapide (sans clonage, via PyPI / `uvx`) :**
+**Option la plus rapide (sans clonage, directement depuis GitHub via `uvx`) :**
 
 ```json
 {
   "mcpServers": {
     "idhall": {
       "command": "uvx",
-      "args": ["mcp-idhall"],
+      "args": ["--from", "git+https://github.com/smilebob/MCPIdhall", "mcp-idhall"],
       "env": {
         "IDHALL_API_TOKEN": "<votre_jeton_jwt_idhall>"
       }

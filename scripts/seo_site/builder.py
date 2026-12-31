@@ -20,7 +20,6 @@ from seo_site.templates import (
     FAVICON_SVG,
     GITHUB_REPO_URL,
     GLAMA_URL,
-    PYPI_URL,
     SCALAR_CDN_URL,
     SiteConfig,
     breadcrumb_ld,
@@ -234,8 +233,8 @@ def _build_home_body(cfg: SiteConfig, lang: str, grouped: dict[str, list[dict[st
       <h2>{html.escape(qs_title)}</h2>
       <div class="card-grid">
         <div class="card">
-          <h3>{"Local (stdio — PyPI / uvx)" if is_fr else "Local (stdio — PyPI / uvx)"}</h3>
-          <pre><code>uvx mcp-idhall</code></pre>
+          <h3>{"Local (stdio — uvx GitHub)" if is_fr else "Local (stdio — uvx GitHub)"}</h3>
+          <pre><code>uvx --from git+https://github.com/smilebob/MCPIdhall mcp-idhall</code></pre>
           <p>{"Définissez IDHALL_API_TOKEN avec votre jeton JWT IDhall personnel." if is_fr else "Set IDHALL_API_TOKEN to your personal IDhall JWT token."}</p>
         </div>
         <div class="card">
@@ -468,7 +467,7 @@ def _build_llms_txt(cfg: SiteConfig, grouped: dict[str, list[dict[str, Any]]]) -
     lines = [
         "# MCPIdhall",
         "",
-        "> Open-source FastMCP Model Context Protocol (MCP) server for the IDhall REST API v1 (Humanperf Software) with per-user JWT RBAC, 34 typed tools, 208 endpoints, OpenAPI 3.1.0, PyPI (uvx mcp-idhall), and multi-arch Docker.",
+        "> Open-source FastMCP Model Context Protocol (MCP) server for the IDhall REST API v1 (Humanperf Software) with per-user JWT RBAC, 34 typed tools, 208 endpoints, OpenAPI 3.1.0, uvx, and multi-arch Docker.",
         "",
         "## Primary Pages",
         f"- [Home (EN)]({base}/)",
@@ -499,7 +498,7 @@ def _build_llms_txt(cfg: SiteConfig, grouped: dict[str, list[dict[str, Any]]]) -
             "",
             "## Source & Packages",
             f"- Repository: {GITHUB_REPO_URL}",
-            f"- PyPI: {PYPI_URL} (`uvx mcp-idhall`)",
+            "- Zero-Clone CLI: `uvx --from git+https://github.com/smilebob/MCPIdhall mcp-idhall`",
             "- Container Image: ghcr.io/smilebob/mcpidhall:latest",
             f"- Glama Directory: {GLAMA_URL}",
         ]
@@ -516,7 +515,7 @@ def _build_llms_full_txt(cfg: SiteConfig, grouped: dict[str, list[dict[str, Any]
         f"> Website: {base}/ | Repo: {GITHUB_REPO_URL} | OpenAPI: {base}/openapi.json | License: Apache-2.0",
         "",
         "## Quick Start",
-        "- Local zero-clone (PyPI): `uvx mcp-idhall` (env: `IDHALL_API_TOKEN=<your_idhall_jwt_token>`)",
+        "- Local zero-clone (GitHub): `uvx --from git+https://github.com/smilebob/MCPIdhall mcp-idhall` (env: `IDHALL_API_TOKEN=<your_idhall_jwt_token>`)",
         "- Local source: `git clone https://github.com/smilebob/MCPIdhall.git && cd MCPIdhall && uv sync`",
         "- Docker multi-user HTTP: `docker run -d -p 127.0.0.1:8000:8000 -e IDHALL_ALLOWED_HOSTS='*.idhall.com' ghcr.io/smilebob/mcpidhall:latest`",
         "",
@@ -656,8 +655,8 @@ def build_site(
         sitemap_entries.append((rel, alt_en, alt_fr))
 
     # 1. Home pages
-    en_home_desc = "Open-source FastMCP server for the IDhall REST API v1 (Humanperf): 34 MCP tools, 208 endpoints, OpenAPI 3.1.0, per-user JWT RBAC, PyPI & Docker."
-    fr_home_desc = "Serveur FastMCP open-source pour l'API REST IDhall v1 (Humanperf) : 34 outils MCP, 208 endpoints, OpenAPI 3.1.0, RBAC JWT, PyPI et Docker."
+    en_home_desc = "Open-source FastMCP server for the IDhall REST API v1 (Humanperf): 34 MCP tools, 208 endpoints, OpenAPI 3.1.0, per-user JWT RBAC, uvx & Docker."
+    fr_home_desc = "Serveur FastMCP open-source pour l'API REST IDhall v1 (Humanperf) : 34 outils MCP, 208 endpoints, OpenAPI 3.1.0, RBAC JWT, uvx et Docker."
     emit(
         lang="en",
         rel="/",

@@ -40,10 +40,6 @@ def test_version_consistency_across_project_manifests() -> None:
     assert server_json["version"] == __version__
     oci_id = server_json["packages"][0]["identifier"]
     assert oci_id.endswith(f":{__version__}"), f"Tag Docker incohérent dans server.json : {oci_id}"
-    pypi_pkg = server_json["packages"][1]
-    assert pypi_pkg["registryType"] == "pypi"
-    assert pypi_pkg["identifier"] == "mcp-idhall"
-    assert pypi_pkg["version"] == __version__
 
     changelog = (REPO_ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     m = re.search(r"^## \[(\d+\.\d+\.\d+)\]", changelog, re.MULTILINE)

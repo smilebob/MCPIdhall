@@ -9,7 +9,6 @@ from typing import Any
 
 SITE_NAME = "MCPIdhall"
 GITHUB_REPO_URL = "https://github.com/smilebob/MCPIdhall"
-PYPI_URL = "https://pypi.org/project/mcp-idhall/"
 GLAMA_URL = "https://glama.ai/mcp/servers/smilebob/MCPIdhall"
 SCALAR_CDN_URL = "https://cdn.jsdelivr.net/npm/@scalar/api-reference@1.25.128"
 
@@ -350,7 +349,6 @@ def render_page(
         <div><strong>MCPIdhall v{html.escape(cfg.version)}</strong> — FastMCP &amp; OpenAPI 3.1.0</div>
         <div class="footer-links">
           <a href="{GITHUB_REPO_URL}" target="_blank" rel="noopener">GitHub</a>
-          <a href="{PYPI_URL}" target="_blank" rel="noopener">PyPI</a>
           <a href="{GLAMA_URL}" target="_blank" rel="noopener">Glama</a>
           <a href="{bp}/openapi.json">openapi.json</a>
           <a href="{bp}/llms.txt">llms.txt</a>
