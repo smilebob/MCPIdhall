@@ -45,7 +45,7 @@ docker compose --env-file .env.docker up -d --build
 ```bash
 curl http://127.0.0.1:8000/health
 # Expected output:
-# {"status":"ok","service":"mcp-idhall","version":"0.4.0"}
+# {"status":"ok","service":"mcp-idhall","version":"0.4.1"}
 ```
 
 ---
@@ -148,7 +148,7 @@ networks:
    proxy_read_timeout 3600s;
    proxy_send_timeout 3600s;
    ```
-5. Click **`Save`**, then open `https://mcp-idhall.your-domain.com/health` in your browser — you should see `{"status":"ok","service":"mcp-idhall","version":"0.4.0"}`.
+5. Click **`Save`**, then open `https://mcp-idhall.your-domain.com/health` in your browser — you should see `{"status":"ok","service":"mcp-idhall","version":"0.4.1"}`.
 
 ---
 

@@ -55,7 +55,7 @@ curl http://127.0.0.1:8000/health
 
 Si tout est bon, vous devez voir :
 ```json
-{"status":"ok","service":"mcp-idhall","version":"0.4.0"}
+{"status":"ok","service":"mcp-idhall","version":"0.4.1"}
 ```
 
 ---
@@ -196,7 +196,7 @@ C'est tout !
 Ouvrez `https://mcp-idhall.votre-domaine.fr/health` dans votre navigateur.
 Vous devez voir s'afficher :
 ```json
-{"status":"ok","service":"mcp-idhall","version":"0.4.0"}
+{"status":"ok","service":"mcp-idhall","version":"0.4.1"}
 ```
 
 ---

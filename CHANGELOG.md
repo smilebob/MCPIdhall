@@ -3,9 +3,10 @@
 All notable changes to **MCPIdhall** are documented in this file.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.4.1] — 2026-12-31
 
 ### Added
+- **9-Layer Exhaustive Test Suite & Hypothesis Fuzzing:** Added comprehensive unit, ASGI/CLI, E2E (all 34 MCP tools against OpenAPI 3.1.0), security property fuzzing, and 20-user concurrency stress tests enforcing >= 95% CI coverage.
 - **Bilingual SEO/GEO Static Site & Interactive OpenAPI Explorer:** Added pure-Python static site generator (`scripts/seo_site/`, `scripts/build_seo_site.py`) and SHA-pinned GitHub Pages workflow (`.github/workflows/pages.yml`) deploying EN/FR landing pages, an interactive Scalar OpenAPI 3.1.0 explorer, 10 programmatic API domain cluster pages (all 208 endpoints), a 34-tool catalog, AI client guides (Claude, Cursor/VS Code, Antigravity), rendered Markdown guides, FAQ, `sitemap.xml` with `hreflang`, `robots.txt`, `llms.txt`, `llms-full.txt`, optional Search Console / Bing verification meta tags, and `scripts/ping_indexnow.py`.
 - **Wheel Catalog Bundling & PyPI Workflow Ready:** Added ready-to-enable `.github/workflows/pypi-publish.yml` (OIDC Trusted Publishing), bundled `docs/idhall_api_reference.json` inside wheels via Hatchling `force-include`, and added `BUNDLED_REF_PATH` fallback in `src/mcp_idhall/catalog.py` to support zero-clone `uvx --from git+https://github.com/smilebob/MCPIdhall mcp-idhall` immediately.
 

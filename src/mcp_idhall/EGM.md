@@ -1,12 +1,12 @@
 # mcp_idhall
 
 ## Overview
-Core Python package implementing the `MCPIdhall` FastMCP server (`mcp-idhall` CLI entry point, version `0.4.0`), exposing 34 MCP tools and a `/health` HTTP route over the IDhall REST API v1. The package separates per-request JWT/base-URL/SSRF credential resolution (`auth.py`), local OpenAPI/reference catalog lookup (`catalog.py`), async HTTP transport with retry, size caps, read-only enforcement, and JSON audit logging (`client.py`), and FastMCP tool/ASGI middleware orchestration (`server.py`).
+Core Python package implementing the `MCPIdhall` FastMCP server (`mcp-idhall` CLI entry point, version `0.4.1`), exposing 34 MCP tools and a `/health` HTTP route over the IDhall REST API v1. The package separates per-request JWT/base-URL/SSRF credential resolution (`auth.py`), local OpenAPI/reference catalog lookup (`catalog.py`), async HTTP transport with retry, size caps, read-only enforcement, and JSON audit logging (`client.py`), and FastMCP tool/ASGI middleware orchestration (`server.py`).
 
 ## Interface
 
 ### Package Metadata & Entry Point
-- `[__init__.py:__version__]`: Package version constant (`"0.4.0"`).
+- `[__init__.py:__version__]`: Package version constant (`"0.4.1"`).
 - `[server.py:mcp]`: Global `FastMCP` server instance named `"MCPIdhall"`.
 - `[server.py:main]`: CLI entry point (`mcp-idhall = "mcp_idhall.server:main"`) supporting `--transport` (`stdio`, `streamable-http`, `sse`; default `MCP_TRANSPORT` or `"stdio"`), `--host` (default `MCP_HOST` or `"127.0.0.1"`), `--port` (default `MCP_PORT` or `8000`), and `--load-dotenv`.
 - `[server.py:health_check]`: Custom HTTP route `GET /health` returning `{"status": "ok", "service": "mcp-idhall", "version": __version__}`.
