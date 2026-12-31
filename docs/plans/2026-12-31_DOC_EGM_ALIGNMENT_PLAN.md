@@ -1,9 +1,9 @@
 # Plan de développement — Reprise en main, Alignement Documentation FR/EN, Contrats EGM & Hygiène (`v0.4.0`)
 
 > **Date :** 2026-12-31  
-> **Base Git :** `main` @ `6a59fca` (tag courant : `v0.4.0`)  
-> **Statut :** Plan validé via `/grill-me` — **aucune modification de code métier** (`src/mcp_idhall/*.py`, `scripts/*.py`)  
-> **Stratégie de version :** Maintien sur `0.4.0` (entrées sous `## [Unreleased]` dans `CHANGELOG.md`, commits `docs`/`chore`/`test`, sans bump ni release)
+> **Base Git :** `main` @ `6a59fca` (clôturé sur `v0.4.1` @ `d6a9b54`)  
+> **Statut :** **Terminé & Archivé (2026-12-31)** — Intégralement exécuté (commits `4332e6c`, `7d7db22`, `bc90d96`, `2ea9a98`, `b5a0f11`, `8521a2c`, `d6a9b54`) ; voir la section 8 pour le triage final `v0.4.1`.  
+> **Stratégie de version :** Plan initial exécuté sur `0.4.0`, suivi de la release `v0.4.1` (`2ea9a98`).
 
 ---
 
@@ -264,6 +264,22 @@ git status -sb
 
 ## 7. Suivi opérationnel hors Git (rappel rattaché aux Seaux A & B)
 
-- [ ] **[Seau A — Sécu prod]** **Portainer :** *Pull and redeploy* sur `ghcr.io/smilebob/mcpidhall:0.4.0` (ou `:latest`) pour activer le durcissement `v0.4.0` et le patch `CVE-2026-53613`.
+- [x] **[Seau A — Sécu prod]** **Portainer :** vérifié le `2026-12-31` — `/health` répond `"version":"0.4.0"` (durcissement `v0.4.0` et patch `CVE-2026-53613` actifs ; montée optionnelle vers `:latest` / `0.4.1` suivie en section 8).
 - [x] **[Seau B — Visibilité]** **Glama TDQS :** vérifié le `2026-12-31` — `TDQS Grade A 4.1/5.0` (34/34 outils A, `License A`, `Quality A`, `Maintenance B`, commit `6a59fca` indexé le `2026-12-16`).
-- [ ] **[Seau B — Communauté]** Suivre l'état de la PR externe `awesome-mcp-servers` (`#22276`) — vérifié le `2026-12-31` (`OPEN`, `check-submission` = `SUCCESS`, 0 changement demandé, en attente de merge mainteneur).
+- [x] **[Seau B — Communauté]** Suivi de la PR externe `awesome-mcp-servers` (`#22276`) — vérifié le `2026-12-31` (`OPEN`, `CLEAN`, `check-submission` = `SUCCESS`, 0 changement demandé ; basculée en veille passive **Seau C**).
+
+---
+
+## 8. Clôture & Triage final `v0.4.1` (2026-12-31)
+
+- **Écarté / déjà livré depuis `6a59fca` :**
+  - Alignement doc/EGM/infra/contrats (`4332e6c`), résolution des 3 `Medium` du drift report (`7d7db22`), site SEO/GEO bilingue (`bc90d96`), release `v0.4.1` (`2ea9a98`), refresh complet des 208 endpoints live avec anonymisation (`b5a0f11`), PRs Dependabot `#15`–`#18` (`8521a2c`), alignment wording checkpoint EGM (`d6a9b54`), Glama TDQS Grade A (`4.1/5.0`), Portainer `0.4.0` en production.
+- **Garder tel quel :**
+  - **5 `Low`** du drift report (`docs/egm/2026-12-31_DRIFT_REPORT.md`) maintenus en `Accept deviation`.
+  - **4 comportements latents** (`auth.py` DNS fail-open hors-ligne, `server.py` `int(MCP_PORT)`, `build_docs_and_openapi.py` titre `208`, `Dockerfile` `OS_PATCH_REV=2026-12-10`) conservés tant qu'aucun incident réel n'apparaît.
+- **Classement final en 3 seaux :**
+  - **Seau (A) — Exploitation / hygiène :**
+    - [x] Clôture documentaire (`docs/HANDOVER.md` sur `v0.4.1`, ce plan clôturé, changement OpenSpec `seau-b-visibility-distribution` archivé sous `openspec/changes/archive/2026-12-31-seau-b-visibility-distribution`).
+    - [ ] **[Hors Git — Portainer]** Monter le conteneur distant de `0.4.0` vers `ghcr.io/smilebob/mcpidhall:latest` (`0.4.1` + `fastmcp 4.2.12` + `User.process`) via *Pull and redeploy* *(non bloquant)*.
+  - **Seau (B) — Prochaine feature :** Aucune feature urgente (projet mature en `v0.4.1`).
+  - **Seau (C) — Plus tard :** Veille passive PR `awesome-mcp-servers#22276`, publication PyPI (`uvx mcp-idhall`), nouveaux outils MCP dédiés (audits, opportunité, sections plan d'action, contacts parties prenantes, `user-registration-requests`), future release `v0.4.2`/`v0.5.0` et maintenance courante.
