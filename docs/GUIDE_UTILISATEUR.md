@@ -69,13 +69,19 @@ Vous avez besoin de **Python ≥ 3.11** et du gestionnaire ultra-rapide **[`uv`]
      powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
      ```
 
-2. **Installer les dépendances de `MCPIdhall`** :
+2. **Option sans clonage via PyPI (`uvx mcp-idhall`)** — recommandée pour un démarrage immédiat :
+   ```bash
+   uvx mcp-idhall --help
+   ```
+   *(Vous pouvez aussi parcourir l'[explorateur OpenAPI 3.1.0 interactif](https://smilebob.github.io/MCPIdhall/fr/api/) en ligne.)*
+
+3. **Ou installer depuis les sources** (pour le développement ou la personnalisation) :
    ```bash
    cd /chemin/vers/MCPIdhall
    uv sync
    ```
 
-3. **Vérifier que l'installation fonctionne** :
+4. **Vérifier que l'installation fonctionne** :
    ```bash
    uv run mcp-idhall --help
    ```

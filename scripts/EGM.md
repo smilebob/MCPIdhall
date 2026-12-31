@@ -1,7 +1,7 @@
 # scripts
 
 ## Overview
-Standalone Python standard-library developer utilities for synchronizing the live IDhall API reference metadata (`fetch_idhall_reference.py`) and compiling it offline into an OpenAPI 3.1.0 specification and a French Markdown API synthesis (`build_docs_and_openapi.py`).
+Standalone Python standard-library developer utilities for synchronizing the live IDhall API reference metadata (`fetch_idhall_reference.py`), compiling it offline into an OpenAPI 3.1.0 specification and a French Markdown API synthesis (`build_docs_and_openapi.py`), generating the bilingual EN/FR SEO/GEO GitHub Pages static site (`build_seo_site.py` + `seo_site/`), and submitting sitemap URLs to IndexNow (`ping_indexnow.py`).
 
 ## Interface
 - `[fetch_idhall_reference.py:ROOT]`: Repository root path (`Path(__file__).resolve().parent.parent`).
@@ -26,6 +26,9 @@ Standalone Python standard-library developer utilities for synchronizing the liv
 - `[build_docs_and_openapi.py:build_openapi]`: `build_openapi(raw: dict[str, Any]) -> dict[str, Any]` generating the OpenAPI `3.1.0` document with global `bearerAuth`, sorted tags/paths, and component schemas.
 - `[build_docs_and_openapi.py:build_synthese]`: `build_synthese(raw: dict[str, Any], openapi: dict[str, Any]) -> str` generating the French Markdown API reference summary.
 - `[build_docs_and_openapi.py:main]`: CLI entry point (no flags) reading `RAW_PATH` and writing `OPENAPI_PATH` and `SYNTHESE_PATH`.
+- `[build_seo_site.py:main]`: CLI entry point (`--output`, `--base-url`, `--google-verification`, `--bing-verification`, `--indexnow-key`) calling `[seo_site/builder.py:build_site]`.
+- `[seo_site/builder.py:build_site]`: Builds bilingual EN/FR HTML pages, Scalar OpenAPI explorer, 10 API domain clusters (all 208 endpoints), 34-tool catalog, AI client guides, rendered Markdown guides, FAQ, `404.html`, `sitemap.xml` (`hreflang`), `robots.txt`, `llms.txt`, `llms-full.txt`, and optional `<indexnow_key>.txt`.
+- `[ping_indexnow.py:main]`: CLI entry point (`--sitemap`, `--base-url`, `--key`, `--dry-run`) extracting HTTPS `<loc>` URLs matching the site host and posting them to `https://api.indexnow.org/IndexNow`.
 
 ## Invariants
 - `[fetch_idhall_reference.py:fetch_json]`: Rejects any non-HTTPS URL by raising `ValueError` if `not url.startswith("https://")`.

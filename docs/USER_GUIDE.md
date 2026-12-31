@@ -66,7 +66,12 @@ You need **Python ≥ 3.11** and **[`uv`](https://docs.astral.sh/uv/)**.
      ```powershell
      powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
      ```
-2. **Clone and install dependencies:**
+2. **Zero-clone option via PyPI (`uvx mcp-idhall`)** — recommended for quick desktop setup:
+   ```bash
+   uvx mcp-idhall --help
+   ```
+   *(You can also browse the [interactive OpenAPI 3.1.0 explorer](https://smilebob.github.io/MCPIdhall/api/) online.)*
+3. **Or clone from source** (for development or local customization):
    ```bash
    git clone https://github.com/smilebob/MCPIdhall.git
    cd MCPIdhall

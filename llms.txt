@@ -3,7 +3,13 @@
 > Open-source FastMCP Model Context Protocol (MCP) server for the IDhall REST API v1 (Humanperf Software — innovation management, continuous improvement, Lean/DMAIC, and action-plan platform).
 
 ## Overview
+- Website (EN): https://smilebob.github.io/MCPIdhall/
+- Website (FR): https://smilebob.github.io/MCPIdhall/fr/
+- Interactive OpenAPI 3.1.0 Explorer: https://smilebob.github.io/MCPIdhall/api/
+- Full Single-File Knowledge Digest: https://smilebob.github.io/MCPIdhall/llms-full.txt
+- OpenAPI 3.1.0 JSON: https://smilebob.github.io/MCPIdhall/openapi.json
 - Repository: https://github.com/smilebob/MCPIdhall
+- PyPI Package (`uvx mcp-idhall`): https://pypi.org/project/mcp-idhall/
 - License: Apache-2.0
 - Container Image (multi-arch linux/amd64, linux/arm64): ghcr.io/smilebob/mcpidhall:latest
 - Transports: stdio (local desktop MCP clients) and streamable-http / sse (multi-user HTTP server)

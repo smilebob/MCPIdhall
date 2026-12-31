@@ -40,6 +40,10 @@ def test_version_consistency_across_project_manifests() -> None:
     assert server_json["version"] == __version__
     oci_id = server_json["packages"][0]["identifier"]
     assert oci_id.endswith(f":{__version__}"), f"Tag Docker incohérent dans server.json : {oci_id}"
+    pypi_pkg = server_json["packages"][1]
+    assert pypi_pkg["registryType"] == "pypi"
+    assert pypi_pkg["identifier"] == "mcp-idhall"
+    assert pypi_pkg["version"] == __version__
 
     changelog = (REPO_ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     m = re.search(r"^## \[(\d+\.\d+\.\d+)\]", changelog, re.MULTILINE)
@@ -124,6 +128,8 @@ def test_zero_tenant_or_secret_leakage_across_tracked_files() -> None:
         REPO_ROOT / "src" / "mcp_idhall" / "EGM.md",
         REPO_ROOT / "scripts" / "EGM.md",
         *sorted((REPO_ROOT / "src" / "mcp_idhall").glob("*.py")),
+        *sorted((REPO_ROOT / "scripts").glob("*.py")),
+        *sorted((REPO_ROOT / "scripts" / "seo_site").glob("*.py")),
         *[
             p
             for p in sorted((REPO_ROOT / "docs").rglob("*.md"))

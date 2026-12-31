@@ -11,8 +11,12 @@
 [![Docker](https://img.shields.io/badge/Docker-amd64_%7C_arm64-2496ED?logo=docker&logoColor=white)](Dockerfile)
 [![Build & Publish Docker](https://github.com/smilebob/MCPIdhall/actions/workflows/docker-publish.yml/badge.svg)](https://github.com/smilebob/MCPIdhall/actions/workflows/docker-publish.yml)
 [![Glama MCP Server](https://glama.ai/mcp/servers/smilebob/MCPIdhall/badges/score.svg)](https://glama.ai/mcp/servers/smilebob/MCPIdhall)
+[![Docs & OpenAPI Explorer](https://img.shields.io/badge/Docs-GitHub_Pages_%2B_OpenAPI-0284C7?logo=githubpages&logoColor=white)](https://smilebob.github.io/MCPIdhall/)
+[![PyPI](https://img.shields.io/badge/PyPI-mcp--idhall-3775A9?logo=pypi&logoColor=white)](https://pypi.org/project/mcp-idhall/)
 
 **MCPIdhall** is an open-source **Model Context Protocol (MCP)** server built with **FastMCP**, providing full **read/write** access to the **IDhall REST API v1** (*Humanperf Software* — innovation management, continuous improvement, and action plan platform).
+
+> 🌐 **Online Documentation & Interactive OpenAPI 3.1.0 Explorer:** [smilebob.github.io/MCPIdhall](https://smilebob.github.io/MCPIdhall/) · [Version française](https://smilebob.github.io/MCPIdhall/fr/)
 
 ---
 
@@ -30,6 +34,24 @@
 ## Quick Start
 
 ### 1. Local Mode (`stdio` — Antigravity, Claude Desktop, Cursor, VS Code)
+
+**Fastest option (zero clone, via PyPI / `uvx`):**
+
+```json
+{
+  "mcpServers": {
+    "idhall": {
+      "command": "uvx",
+      "args": ["mcp-idhall"],
+      "env": {
+        "IDHALL_API_TOKEN": "<your_idhall_jwt_token>"
+      }
+    }
+  }
+}
+```
+
+**From source (clone + `uv sync`):**
 
 ```bash
 git clone https://github.com/smilebob/MCPIdhall.git
@@ -114,7 +136,8 @@ Each remote MCP client connects over HTTPS with its own user JWT:
 | **API Synthesis (208 endpoints)** | [`docs/IDHALL_API_SYNTHESE.md`](docs/IDHALL_API_SYNTHESE.md) | [`docs/IDHALL_API_SYNTHESE.md`](docs/IDHALL_API_SYNTHESE.md) |
 | **Changelog, Security & Contributing** | [`CHANGELOG.md`](CHANGELOG.md) · [`SECURITY.md`](SECURITY.md) · [`CONTRIBUTING.md`](CONTRIBUTING.md) | [`SECURITY.md`](SECURITY.md) · [`CONTRIBUTING.md`](CONTRIBUTING.md) |
 | **Architecture Contracts (EGM)** | [`EGM.md`](EGM.md) · [`docs/egm/`](docs/egm/2026-12-31_DRIFT_REPORT.md) | [`EGM.md`](EGM.md) · [`docs/egm/`](docs/egm/2026-12-31_DRIFT_REPORT.md) |
-| **MCP Registry & AI Discovery** | [`server.json`](server.json) · [`llms.txt`](llms.txt) | [`server.json`](server.json) · [`llms.txt`](llms.txt) |
+| **MCP Registry & AI Discovery** | [`server.json`](server.json) · [`llms.txt`](llms.txt) · [`llms-full.txt`](https://smilebob.github.io/MCPIdhall/llms-full.txt) | [`server.json`](server.json) · [`llms.txt`](llms.txt) · [`llms-full.txt`](https://smilebob.github.io/MCPIdhall/llms-full.txt) |
+| **Online Docs & OpenAPI Explorer** | [smilebob.github.io/MCPIdhall](https://smilebob.github.io/MCPIdhall/api/) | [smilebob.github.io/MCPIdhall/fr/api](https://smilebob.github.io/MCPIdhall/fr/api/) |
 
 ---
 

@@ -9,11 +9,18 @@ from pathlib import Path
 from typing import Any, cast
 
 DEFAULT_REF_PATH = Path(__file__).resolve().parent.parent.parent / "docs" / "idhall_api_reference.json"
+BUNDLED_REF_PATH = Path(__file__).resolve().parent / "data" / "idhall_api_reference.json"
 
 
 @lru_cache(maxsize=1)
 def _load_reference() -> dict[str, Any]:
-    ref_path = Path(os.environ.get("IDHALL_REFERENCE_JSON", str(DEFAULT_REF_PATH)))
+    env_path = os.environ.get("IDHALL_REFERENCE_JSON")
+    if env_path:
+        ref_path = Path(env_path)
+    elif DEFAULT_REF_PATH.exists():
+        ref_path = DEFAULT_REF_PATH
+    else:
+        ref_path = BUNDLED_REF_PATH
     if not ref_path.exists():
         return {"endpoints_index": [], "endpoint_details": {}}
     return cast(dict[str, Any], json.loads(ref_path.read_text(encoding="utf-8")))

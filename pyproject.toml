@@ -19,11 +19,17 @@ keywords = [
     "humanperf",
     "rest-api",
     "openapi",
+    "openapi-3.1",
     "jwt",
+    "rbac",
     "docker",
     "ai-agent",
+    "claude-desktop",
+    "cursor",
+    "antigravity",
     "innovation-management",
     "continuous-improvement",
+    "lean-management",
 ]
 classifiers = [
     "Development Status :: 4 - Beta",
@@ -45,8 +51,8 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/smilebob/MCPIdhall"
-Documentation = "https://github.com/smilebob/MCPIdhall/blob/main/docs/USER_GUIDE.md"
+Homepage = "https://smilebob.github.io/MCPIdhall/"
+Documentation = "https://smilebob.github.io/MCPIdhall/api/"
 Repository = "https://github.com/smilebob/MCPIdhall"
 Changelog = "https://github.com/smilebob/MCPIdhall/blob/main/CHANGELOG.md"
 Issues = "https://github.com/smilebob/MCPIdhall/issues"
@@ -68,6 +74,9 @@ mcp-idhall = "mcp_idhall.server:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/mcp_idhall"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"docs/idhall_api_reference.json" = "mcp_idhall/data/idhall_api_reference.json"
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

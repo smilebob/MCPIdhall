@@ -5,6 +5,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Se
 
 ## [Unreleased]
 
+### Added
+- **Bilingual SEO/GEO Static Site & Interactive OpenAPI Explorer:** Added pure-Python static site generator (`scripts/seo_site/`, `scripts/build_seo_site.py`) and SHA-pinned GitHub Pages workflow (`.github/workflows/pages.yml`) deploying EN/FR landing pages, an interactive Scalar OpenAPI 3.1.0 explorer, 10 programmatic API domain cluster pages (all 208 endpoints), a 34-tool catalog, AI client guides (Claude, Cursor/VS Code, Antigravity), rendered Markdown guides, FAQ, `sitemap.xml` with `hreflang`, `robots.txt`, `llms.txt`, `llms-full.txt`, optional Search Console / Bing verification meta tags, and `scripts/ping_indexnow.py`.
+- **PyPI Trusted Publishing & Wheel Catalog Bundling:** Added `.github/workflows/pypi-publish.yml` (OIDC Trusted Publishing), bundled `docs/idhall_api_reference.json` inside wheels via Hatchling `force-include`, added `BUNDLED_REF_PATH` fallback in `src/mcp_idhall/catalog.py`, and added the `pypi` package entry (`mcp-idhall`) to `server.json` alongside `oci`.
+
 ### Documentation
 - Added colocated EGM architecture contracts (`EGM.md`, `src/EGM.md`, `src/mcp_idhall/EGM.md`, `scripts/EGM.md`) and archived the initial drift audit in `docs/egm/2026-12-31_DRIFT_REPORT.md`.
 - Aligned `docs/USER_GUIDE.md` and `docs/GUIDE_UTILISATEUR.md` to full FR/EN parity (all 19 runtime environment variables, `v0.4.0` binary uploads & guardrails, accurate `IDHALL_API_TOKEN` HTTP blocking behavior, on-premise `IDHALL_ALLOW_PRIVATE_NETWORKS=true` example, and deduplicated Docker/NPM instructions pointing to the Docker/Portainer guides).

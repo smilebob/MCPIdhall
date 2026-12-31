@@ -1,0 +1,77 @@
+name: Build & Deploy SEO/GEO Docs Site (GitHub Pages)
+
+on:
+  push:
+    branches: ["main"]
+  release:
+    types: [published]
+  workflow_dispatch:
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --frozen --extra dev
+
+      - name: Build bilingual SEO/GEO static site
+        env:
+          SITE_BASE_URL: "https://smilebob.github.io/MCPIdhall"
+          SITE_GOOGLE_SITE_VERIFICATION: ${{ vars.SITE_GOOGLE_SITE_VERIFICATION }}
+          SITE_BING_SITE_VERIFICATION: ${{ vars.SITE_BING_SITE_VERIFICATION }}
+          SITE_INDEXNOW_KEY: ${{ vars.SITE_INDEXNOW_KEY }}
+        run: uv run python scripts/build_seo_site.py --output _site
+
+      - name: Validate generated site SEO, hreflang, JSON-LD & links
+        run: uv run pytest tests/test_seo_site.py -v
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+      - name: Checkout (for IndexNow ping)
+        if: vars.SITE_INDEXNOW_KEY != ''
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Ping IndexNow with updated sitemap URLs
+        if: vars.SITE_INDEXNOW_KEY != ''
+        continue-on-error: true
+        env:
+          SITE_BASE_URL: "https://smilebob.github.io/MCPIdhall"
+          SITE_INDEXNOW_KEY: ${{ vars.SITE_INDEXNOW_KEY }}
+        run: |
+          python3 scripts/build_seo_site.py --output _site
+          python3 scripts/ping_indexnow.py --sitemap _site/sitemap.xml
