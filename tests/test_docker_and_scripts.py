@@ -69,3 +69,33 @@ def test_build_docs_and_openapi_script_helpers() -> None:
     assert mod.strip_base("https://example.idhall.com/api/v1/ideas", "https://example.idhall.com") == "/api/v1/ideas"
     assert mod.strip_base("https://other.idhall.com/api/v1/plans", "https://example.idhall.com") == "/api/v1/plans"
     assert mod.strip_base("/api/v1/about", "https://example.idhall.com") == "/api/v1/about"
+
+
+def test_fetch_idhall_reference_anonymize_and_save(tmp_path: Path) -> None:
+    """Vérifie l'anonymisation stricte de l'URL et du nom d'hôte tenant lors de la sauvegarde."""
+    script_path = REPO_ROOT / "scripts" / "fetch_idhall_reference.py"
+    spec = importlib.util.spec_from_file_location("fetch_idhall_reference", script_path)
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    raw_text = "url=https://tenant-a.idhall.com/api/v1/ideas host=tenant-a.idhall.com"
+    cleaned = mod.anonymize_text(raw_text, "https://tenant-a.idhall.com/")
+    assert "tenant-a.idhall.com" not in cleaned
+    assert cleaned == "url=https://example.idhall.com/api/v1/ideas host=example.idhall.com"
+
+    out_file = tmp_path / "ref.json"
+    mod.save_json(
+        out_file,
+        {
+            "base_url": "https://tenant-a.idhall.com",
+            "about": {"api": {"endpoints_reference": "https://tenant-a.idhall.com/api/v1/reference/endpoints"}},
+            "note": "Hosted on tenant-a.idhall.com",
+        },
+        base_url="https://tenant-a.idhall.com/",
+    )
+    saved = out_file.read_text(encoding="utf-8")
+    assert "tenant-a.idhall.com" not in saved
+    assert "https://example.idhall.com/api/v1/reference/endpoints" in saved
+    assert "Hosted on example.idhall.com" in saved
+    assert not out_file.with_suffix(".tmp").exists()

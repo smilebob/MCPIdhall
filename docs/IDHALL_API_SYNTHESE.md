@@ -6,7 +6,7 @@
 - **Total endpoints documentés :** **208**
 - **Répartition par méthode HTTP :** `DELETE` : 31, `GET` : 102, `PATCH` : 26, `POST` : 41, `PUT` : 8
 - **Modèles / Classes typées :** **124** (+ `ProblemDetails`)
-- **Export généré le :** `2026-11-22T15:25:01.153933+00:00`
+- **Export généré le :** `2026-12-31T17:31:33.223375+00:00`
 
 ---
 
@@ -592,7 +592,7 @@ La spécification OpenAPI complète (`docs/openapi.json`) définit **125 schéma
 | `TimeRangeFilter` | 2 | `from`, `to` |
 | `Timezone` | 2 | `id`, `name` |
 | `TranslationSearch` | 2 | `lang`, `as` |
-| `User` | 19 | `id`, `reference`, `last_name`, `first_name`, `job_title`, `expertise_area`, `email`, `phone`, `lang`, `manager`, … (+9) |
+| `User` | 20 | `id`, `reference`, `last_name`, `first_name`, `job_title`, `expertise_area`, `email`, `phone`, `lang`, `manager`, … (+10) |
 | `UserFilter` | 16 | `id`, `name`, `job_title`, `email`, `lang`, `manager`, `site`, `organization`, `process`, `login`, … (+6) |
 | `UserProfile` | 9 | `id`, `reference`, `title`, `ref_lang`, `is_default`, `archived`, `creation_time`, `update_time`, `updated_by` |
 | `UserProfileFilter` | 9 | `id`, `title`, `default`, `with_translation_in`, `without_translation_in`, `creation_time`, `update_time`, `archived`, `deletable` |

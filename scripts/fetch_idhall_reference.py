@@ -7,6 +7,7 @@ and supports resuming from an existing partial export.
 
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 import time
@@ -18,6 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 ENV_PATH = ROOT / ".env"
 OUT_PATH = ROOT / "docs" / "idhall_api_reference.json"
+PLACEHOLDER_BASE_URL = "https://example.idhall.com"
 
 
 def load_env(path: Path) -> dict[str, str]:
@@ -70,14 +72,38 @@ def fetch_json(url: str, headers: dict[str, str], max_retries: int = 6) -> objec
     raise RuntimeError(f"Failed after {max_retries} retries: {url}")
 
 
-def save_json(path: Path, data: dict) -> None:
+def anonymize_text(text: str, base_url: str, placeholder: str = PLACEHOLDER_BASE_URL) -> str:
+    """Replace the real tenant base URL (and host) with the public placeholder."""
+    clean_base = base_url.rstrip("/")
+    if clean_base and clean_base != placeholder:
+        text = text.replace(clean_base, placeholder)
+    # Also catch any scheme/host variant matching the tenant host
+    host = clean_base.split("://", 1)[-1].split("/", 1)[0]
+    placeholder_host = placeholder.split("://", 1)[-1].split("/", 1)[0]
+    if host and host != placeholder_host:
+        text = text.replace(host, placeholder_host)
+    return text
+
+
+def save_json(path: Path, data: dict, base_url: str | None = None) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
+    text = json.dumps(data, ensure_ascii=False, indent=2)
+    if base_url:
+        text = anonymize_text(text, base_url)
     tmp = path.with_suffix(".tmp")
-    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    tmp.write_text(text, encoding="utf-8")
     tmp.replace(path)
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(description="Fetch IDhall REST API v1 self-documentation.")
+    parser.add_argument(
+        "--refresh",
+        action="store_true",
+        help="Ignore cached endpoint_details and re-fetch every endpoint cleanly.",
+    )
+    args = parser.parse_args(argv)
+
     env = load_env(ENV_PATH)
     base_url = env["IDHALL_BASE_URL"].rstrip("/")
     token = env["IDHALL_API_TOKEN"]
@@ -88,13 +114,15 @@ def main() -> None:
     }
 
     existing_details: dict[str, dict] = {}
-    if OUT_PATH.exists():
+    if not args.refresh and OUT_PATH.exists():
         try:
             prev = json.loads(OUT_PATH.read_text(encoding="utf-8"))
             existing_details = prev.get("endpoint_details", {})
             print(f"Resuming with {len(existing_details)} cached endpoints.", flush=True)
         except (OSError, json.JSONDecodeError) as exc:
             print(f"Warning: could not resume from {OUT_PATH}: {exc}", file=sys.stderr, flush=True)
+    elif args.refresh:
+        print("Refresh mode enabled: ignoring cached endpoint details.", flush=True)
 
     print("Fetching /api/v1/about ...", flush=True)
     about = fetch_json(f"{base_url}/api/v1/about", headers)
@@ -127,12 +155,13 @@ def main() -> None:
                 OUT_PATH,
                 {
                     "exported_at": datetime.now(UTC).isoformat(),
-                    "base_url": base_url,
+                    "base_url": PLACEHOLDER_BASE_URL,
                     "about": about,
                     "endpoints_count": total,
                     "endpoints_index": endpoints_index,
                     "endpoint_details": details,
                 },
+                base_url=base_url,
             )
         time.sleep(0.35)
 
@@ -140,12 +169,13 @@ def main() -> None:
         OUT_PATH,
         {
             "exported_at": datetime.now(UTC).isoformat(),
-            "base_url": base_url,
+            "base_url": PLACEHOLDER_BASE_URL,
             "about": about,
             "endpoints_count": total,
             "endpoints_index": endpoints_index,
             "endpoint_details": details,
         },
+        base_url=base_url,
     )
     print(f"Done! Saved {len(details)}/{total} endpoints to {OUT_PATH}", flush=True)
 

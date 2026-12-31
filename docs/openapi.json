@@ -30734,6 +30734,7 @@
                       "MANAGER",
                       "NAME",
                       "ORGANIZATION",
+                      "PROCESS",
                       "SITE",
                       "UPDATE_DATE"
                     ]
@@ -30746,6 +30747,7 @@
                     "MANAGER",
                     "NAME",
                     "ORGANIZATION",
+                    "PROCESS",
                     "SITE",
                     "UPDATE_DATE"
                   ]
@@ -44357,6 +44359,9 @@
           },
           "organization": {
             "$ref": "#/components/schemas/Organization"
+          },
+          "process": {
+            "$ref": "#/components/schemas/Process"
           },
           "login": {
             "type": "string",
