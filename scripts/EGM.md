@@ -29,7 +29,7 @@ Standalone Python standard-library developer utilities for synchronizing the liv
 - `[build_docs_and_openapi.py:build_synthese]`: `build_synthese(raw: dict[str, Any], openapi: dict[str, Any]) -> str` generating the French Markdown API reference summary.
 - `[build_docs_and_openapi.py:main]`: CLI entry point (no flags) reading `RAW_PATH` and writing `OPENAPI_PATH` and `SYNTHESE_PATH`.
 - `[build_seo_site.py:main]`: CLI entry point (`--output`, `--base-url`, `--google-verification`, `--bing-verification`, `--indexnow-key`) calling `[seo_site/builder.py:build_site]`.
-- `[seo_site/builder.py:build_site]`: Builds bilingual EN/FR HTML pages, Scalar OpenAPI explorer, 10 API domain clusters (all 208 endpoints), 34-tool catalog, AI client guides, rendered Markdown guides, FAQ, `404.html`, `sitemap.xml` (`hreflang`), `robots.txt`, `llms.txt`, `llms-full.txt`, and optional `<indexnow_key>.txt`.
+- `[seo_site/builder.py:build_site]`: Builds bilingual EN/FR HTML pages, Scalar OpenAPI explorer, 10 API domain clusters (all 208 endpoints), 34-tool catalog, AI client guides, rendered Markdown guides, FAQ, `404.html`, `sitemap.xml` (`hreflang`), `robots.txt`, `llms.txt`, `llms-full.txt`, `.well-known/mcp/server-card.json`, `.well-known/ai-catalog.json`, `feed.xml` (Atom 1.0), and optional `<indexnow_key>.txt`.
 - `[ping_indexnow.py:main]`: CLI entry point (`--sitemap`, `--base-url`, `--key`, `--dry-run`) extracting HTTPS `<loc>` URLs matching the site host and posting them to `https://api.indexnow.org/IndexNow`.
 
 ## Invariants

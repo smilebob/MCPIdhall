@@ -85,6 +85,9 @@ def test_build_site_seo_hreflang_jsonld_links_and_coverage(tmp_path: Path) -> No
         "sitemap.xml",
         "llms.txt",
         "llms-full.txt",
+        ".well-known/mcp/server-card.json",
+        ".well-known/ai-catalog.json",
+        "feed.xml",
         "404.html",
     ):
         assert (tmp_path / rel).is_file(), f"Missing generated artifact: {rel}"
@@ -152,10 +155,22 @@ def test_build_site_seo_hreflang_jsonld_links_and_coverage(tmp_path: Path) -> No
         missing = registered_tools - {t for t in registered_tools if f">{t}<" in tools_html}
         assert not missing, f"Missing MCP tools on {tools_rel}: {sorted(missing)}"
 
-    # Verify llms-full.txt contains overview & key endpoints
+    # Verify llms-full.txt, .well-known AI discovery files, and Atom feed
     llms_full = (tmp_path / "llms-full.txt").read_text(encoding="utf-8")
     assert "GET /api/v1/ideas" in llms_full
     assert "idhall_upload_resource" in llms_full
+
+    server_card = json.loads((tmp_path / ".well-known/mcp/server-card.json").read_text(encoding="utf-8"))
+    assert server_card["$schema"] == "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json"
+    assert server_card["name"] == "io.github.smilebob/mcp-idhall"
+
+    ai_catalog = json.loads((tmp_path / ".well-known/ai-catalog.json").read_text(encoding="utf-8"))
+    assert ai_catalog["specVersion"] == "1.0"
+    assert len(ai_catalog["entries"]) == 2
+
+    atom_root = ET.fromstring((tmp_path / "feed.xml").read_text(encoding="utf-8"))  # noqa: S314
+    atom_entries = atom_root.findall("{http://www.w3.org/2005/Atom}entry")
+    assert len(atom_entries) >= 8
 
 
 def test_build_site_verification_tags_and_indexnow_key(tmp_path: Path) -> None:

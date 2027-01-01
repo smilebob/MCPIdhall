@@ -582,6 +582,116 @@ def _build_robots(cfg: SiteConfig) -> str:
     )
 
 
+def _build_server_card(cfg: SiteConfig) -> str:
+    """Build static MCP Server Card JSON conforming to server-card.schema.json."""
+    base = cfg.base_url.rstrip("/")
+    card = {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
+        "name": "io.github.smilebob/mcp-idhall",
+        "version": cfg.version,
+        "title": "MCPIdhall — IDhall REST API v1 MCP Server",
+        "description": (
+            "Open-source FastMCP read/write MCP server for the IDhall REST API v1 "
+            "(Humanperf Software) — 34 typed tools, all 208 endpoints, OpenAPI 3.1.0, "
+            "per-user JWT RBAC, and multi-arch Docker."
+        ),
+        "websiteUrl": f"{base}/",
+        "repository": GITHUB_REPO_URL,
+        "icons": [{"src": f"{base}/assets/favicon.svg", "mimeType": "image/svg+xml"}],
+    }
+    return json.dumps(card, ensure_ascii=False, indent=2) + "\n"
+
+
+def _build_ai_catalog(cfg: SiteConfig) -> str:
+    """Build .well-known/ai-catalog.json for agentic discovery (PulseMCP, AI registries)."""
+    base = cfg.base_url.rstrip("/")
+    catalog_doc = {
+        "specVersion": "1.0",
+        "host": {
+            "displayName": "MCPIdhall",
+            "identifier": "did:web:smilebob.github.io",
+        },
+        "entries": [
+            {
+                "identifier": "urn:air:smilebob.github.io:mcp:mcp-idhall",
+                "displayName": "MCPIdhall — IDhall REST API v1 MCP Server",
+                "type": "application/mcp-server-card+json",
+                "url": f"{base}/.well-known/mcp/server-card.json",
+                "description": (
+                    "Open-source FastMCP read/write MCP server for the IDhall REST API v1 "
+                    "(Humanperf Software) covering all 208 endpoints through 34 typed tools "
+                    "with strict per-user JWT RBAC, anti-SSRF hardening, and multi-arch Docker."
+                ),
+                "representativeQueries": [
+                    "connect Claude Desktop or Cursor to IDhall REST API",
+                    "manage IDhall initiatives and action plan tasks via MCP",
+                    "connecter Claude ou Antigravity à l'API REST IDhall Humanperf",
+                ],
+                "tags": ["mcp", "fastmcp", "idhall", "humanperf", "openapi", "docker", "jwt"],
+            },
+            {
+                "identifier": "urn:air:smilebob.github.io:openapi:idhall-v1",
+                "displayName": "IDhall REST API v1 OpenAPI 3.1.0 Specification",
+                "type": "application/vnd.oai.openapi+json",
+                "url": f"{base}/openapi.json",
+                "description": (
+                    "Complete OpenAPI 3.1.0 schema covering all 208 IDhall REST API v1 "
+                    "endpoints (128 paths and 125 typed schemas)."
+                ),
+                "representativeQueries": [
+                    "IDhall REST API OpenAPI 3.1.0 Swagger specification",
+                    "spécification OpenAPI Swagger de l'API REST IDhall v1",
+                ],
+                "tags": ["openapi", "swagger", "idhall", "rest-api", "humanperf"],
+            },
+        ],
+    }
+    return json.dumps(catalog_doc, ensure_ascii=False, indent=2) + "\n"
+
+
+def _build_atom_feed(cfg: SiteConfig) -> str:
+    """Build Atom 1.0 feed (feed.xml) listing key bilingual SEO/GEO pages."""
+    base = cfg.base_url.rstrip("/")
+    updated = f"{cfg.lastmod}T00:00:00Z"
+    entries = [
+        ("/", "MCPIdhall — FastMCP Server for IDhall REST API v1", "34 typed MCP tools, 208 endpoints, OpenAPI 3.1.0, per-user JWT RBAC, uvx & multi-arch Docker."),
+        ("/fr/", "MCPIdhall — Serveur FastMCP pour l'API REST IDhall v1", "34 outils MCP typés, 208 endpoints, OpenAPI 3.1.0, RBAC JWT, uvx et Docker multi-arch."),
+        ("/api/", "IDhall REST API v1 OpenAPI 3.1.0 Explorer", "Interactive Scalar explorer for all 208 IDhall REST API v1 endpoints (128 paths, 125 schemas)."),
+        ("/fr/api/", "Explorateur OpenAPI 3.1.0 API REST IDhall v1", "Explorateur interactif Scalar des 208 endpoints de l'API REST IDhall v1."),
+        ("/tools/", "34 MCP Tools Catalog — MCPIdhall", "Complete catalog of 33 domain tools + universal idhall_api_request covering 208 endpoints."),
+        ("/guides/it-security/", "IT Architecture & Security Brief", "Per-user JWT isolation, anti-SSRF hardening, read-only mode, audit logs, and supply-chain security."),
+        ("/guides/docker-portainer/", "Docker, Portainer & NPM Deployment Guide", "Hardened multi-user Streamable HTTP deployment behind Nginx Proxy Manager."),
+        ("/clients/claude/", "Connect Claude Desktop & Claude Code to IDhall", "Step-by-step setup via uvx from GitHub or remote Streamable HTTP."),
+        ("/clients/cursor-vscode/", "Connect Cursor, Windsurf & VS Code to IDhall", "Configure MCPIdhall in .cursor/mcp.json and .vscode/mcp.json."),
+        ("/clients/antigravity/", "Connect Google Antigravity to IDhall (+ Skill)", "One-prompt setup with the canonical idhall agent skill."),
+    ]
+    lines = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<feed xmlns="http://www.w3.org/2005/Atom">',
+        "  <title>MCPIdhall — IDhall REST API v1 &amp; MCP Server</title>",
+        f"  <id>{html.escape(base)}/</id>",
+        f"  <updated>{updated}</updated>",
+        f'  <link href="{html.escape(base)}/feed.xml" rel="self" type="application/atom+xml"/>',
+        f'  <link href="{html.escape(base)}/" rel="alternate" type="text/html"/>',
+        "  <author><name>MCPIdhall Open-Source Project</name></author>",
+    ]
+    for rel, title, summary in entries:
+        url = f"{base}{rel}"
+        lines.extend(
+            [
+                "  <entry>",
+                f"    <title>{html.escape(title)}</title>",
+                f"    <id>{html.escape(url)}</id>",
+                f'    <link href="{html.escape(url)}"/>',
+                f"    <updated>{updated}</updated>",
+                f"    <summary>{html.escape(summary)}</summary>",
+                "  </entry>",
+            ]
+        )
+    lines.append("</feed>\n")
+    return "\n".join(lines)
+
+
 def build_site(
     output_dir: Path,
     *,
@@ -880,11 +990,14 @@ def build_site(
         ),
     )
 
-    # 9. Crawler & GEO files
+    # 9. Crawler, GEO, AI catalog & Atom feed files
     _write_file(output_dir, "sitemap.xml", _build_sitemap(cfg, sitemap_entries))
     _write_file(output_dir, "robots.txt", _build_robots(cfg))
     _write_file(output_dir, "llms.txt", _build_llms_txt(cfg, grouped))
     _write_file(output_dir, "llms-full.txt", _build_llms_full_txt(cfg, grouped))
+    _write_file(output_dir, ".well-known/mcp/server-card.json", _build_server_card(cfg))
+    _write_file(output_dir, ".well-known/ai-catalog.json", _build_ai_catalog(cfg))
+    _write_file(output_dir, "feed.xml", _build_atom_feed(cfg))
     if cfg.indexnow_key:
         _write_file(output_dir, f"{cfg.indexnow_key}.txt", cfg.indexnow_key)
 

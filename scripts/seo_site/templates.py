@@ -307,6 +307,7 @@ def render_page(
   {hreflang_block}
   <link rel="icon" type="image/svg+xml" href="{bp}/assets/favicon.svg">
   <link rel="stylesheet" href="{bp}/assets/style.css">
+  <link rel="alternate" type="application/atom+xml" title="MCPIdhall Feed" href="{bp}/feed.xml">
   <meta property="og:type" content="{html.escape(og_type, quote=True)}">
   <meta property="og:site_name" content="{SITE_NAME}">
   <meta property="og:title" content="{html.escape(title, quote=True)}">
@@ -354,6 +355,8 @@ def render_page(
           <a href="{bp}/llms.txt">llms.txt</a>
           <a href="{bp}/llms-full.txt">llms-full.txt</a>
           <a href="{bp}/sitemap.xml">sitemap.xml</a>
+          <a href="{bp}/feed.xml">Atom</a>
+          <a href="{bp}/.well-known/ai-catalog.json">ai-catalog.json</a>
         </div>
       </div>
       <p class="disclaimer">{html.escape(footer_note)}</p>
