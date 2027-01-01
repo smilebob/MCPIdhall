@@ -12,6 +12,8 @@
 [![Build & Publish Docker](https://github.com/smilebob/MCPIdhall/actions/workflows/docker-publish.yml/badge.svg)](https://github.com/smilebob/MCPIdhall/actions/workflows/docker-publish.yml)
 [![Glama MCP Server](https://glama.ai/mcp/servers/smilebob/MCPIdhall/badges/score.svg)](https://glama.ai/mcp/servers/smilebob/MCPIdhall)
 [![Docs & OpenAPI Explorer](https://img.shields.io/badge/Docs-GitHub_Pages_%2B_OpenAPI-0284C7?logo=githubpages&logoColor=white)](https://smilebob.github.io/MCPIdhall/)
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-smilebob-mcpidhall-32488372/badge.svg)](https://www.tensorblock.co/mcp/servers/github-smilebob-mcpidhall-32488372)
+
 
 **MCPIdhall** is an open-source **Model Context Protocol (MCP)** server built with **FastMCP**, providing full **read/write** access to the **IDhall REST API v1** (*Humanperf Software* — innovation management, continuous improvement, and action plan platform).
 
